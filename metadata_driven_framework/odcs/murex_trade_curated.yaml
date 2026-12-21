@@ -1,0 +1,132 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-trade-curated-v1
+name: MUREX Core Trade Curated Contract
+version: 1.0.0
+status: active
+
+schema:
+  - id: murex-trade-curated-table
+    name: murex_trade_curated
+    physicalName: murex_trade_curated
+    logicalType: object
+    physicalType: table
+    description: >-
+      Curated trade table derived from the MUREX core trade Bronze table.
+      This is an illustrative test contract aligned to the three-record
+      sample ingestion dataset, not a production MUREX source mapping.
+    customProperties:
+      - property: catalog
+        value: mizuhopoc
+      - property: schema
+        value: curated
+      - property: writeMode
+        value: overwrite
+      # Framework-specific source reference used by the curation orchestrator.
+      - property: sourceCatalog
+        value: mizuhopoc
+      - property: sourceSchema
+        value: bronze
+      - property: sourceTable
+        value: murex_trade_bronze
+    properties:
+      - id: trade-id
+        name: trade_id
+        description: MUREX trade identifier.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "trade_id"
+        required: true
+        primaryKey: true
+      - id: trade-reference
+        name: trade_reference
+        description: Business trade reference, trimmed.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "trim(trade_reference)"
+        required: true
+      - id: trade-status
+        name: trade_status
+        description: Trade status normalised to uppercase.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "upper(trim(trade_status))"
+        required: false
+      - id: trade-date
+        name: trade_date
+        description: Trade execution date.
+        logicalType: date
+        physicalType: DATE
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "trade_date"
+        required: true
+      - id: maturity-date
+        name: maturity_date
+        description: Contractual maturity date.
+        logicalType: date
+        physicalType: DATE
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "maturity_date"
+        required: false
+      - id: counterparty
+        name: counterparty
+        description: Counterparty name or code, trimmed.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "trim(counterparty)"
+        required: false
+      - id: product-type
+        name: product_type
+        description: Product or trade family, normalised to uppercase.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "upper(trim(product_type))"
+        required: false
+      - id: notional-amount
+        name: notional_amount
+        description: Trade notional amount as a decimal.
+        logicalType: number
+        physicalType: DECIMAL(20,4)
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "notional_amount"
+        required: false
+      - id: currency
+        name: currency
+        description: Notional currency code, normalised to uppercase.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "upper(trim(currency))"
+        required: false
+      - id: buy-sell
+        name: buy_sell
+        description: Buy or sell indicator, normalised to uppercase.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "upper(trim(buy_sell))"
+        required: false
+      - id: trade-year
+        name: trade_year
+        description: Calendar year derived from the trade date.
+        logicalType: integer
+        physicalType: INT
+        transformSourceObjects:
+          - murex_trade_bronze
+        transformLogic: "year(trade_date)"
+        required: true

@@ -1,0 +1,102 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-trade-bronze-ingestion-v1
+name: MUREX Core Trade Bronze Ingestion Contract
+version: 1.0.0
+status: active
+
+schema:
+  - id: murex-trade-bronze-table
+    name: murex_trade_bronze
+    physicalName: murex_trade_bronze
+    logicalType: object
+    physicalType: table
+    description: >-
+      Bronze landing representation of the MUREX core trade extract represented
+      by DYN_TRN_TP_REP. The columns below are illustrative test fields and
+      must be aligned to the actual client CSV header before production use.
+    customProperties:
+      - property: catalog
+        value: mizuhopoc
+      - property: schema
+        value: bronze
+      - property: writeMode
+        value: append
+      - property: ingestion
+        value:
+          mode: autoloader
+          sourcePath: /Volumes/mizuhopoc/landing/source_files/trade/
+          sourceFormat: csv
+          schemaEvolutionMode: rescue
+          outputMode: append
+          triggerAvailableNow: true
+          readOptions:
+            header: "true"
+            inferSchema: "false"
+            delimiter: "|"
+            encoding: UTF-8
+            dateFormat: yyyy-MM-dd
+            timestampFormat: yyyy-MM-dd HH:mm:ss
+          autoloaderOptions:
+            cloudFiles.includeExistingFiles: "true"
+    properties:
+      - id: trade-id
+        name: trade_id
+        description: MUREX trade identifier.
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - id: trade-reference
+        name: trade_reference
+        description: Business trade reference.
+        logicalType: string
+        physicalType: STRING
+        required: true
+      - id: trade-status
+        name: trade_status
+        description: Current trade status in the extract.
+        logicalType: string
+        physicalType: STRING
+        required: false
+      - id: trade-date
+        name: trade_date
+        description: Trade execution date in yyyy-MM-dd format.
+        logicalType: date
+        physicalType: DATE
+        required: true
+      - id: maturity-date
+        name: maturity_date
+        description: Contractual maturity date in yyyy-MM-dd format.
+        logicalType: date
+        physicalType: DATE
+        required: false
+      - id: counterparty
+        name: counterparty
+        description: Counterparty business name or code.
+        logicalType: string
+        physicalType: STRING
+        required: false
+      - id: product-type
+        name: product_type
+        description: MUREX product or trade family.
+        logicalType: string
+        physicalType: STRING
+        required: false
+      - id: notional-amount
+        name: notional_amount
+        description: Trade notional amount.
+        logicalType: number
+        physicalType: DECIMAL(20,4)
+        required: false
+      - id: currency
+        name: currency
+        description: Notional currency code.
+        logicalType: string
+        physicalType: STRING
+        required: false
+      - id: buy-sell
+        name: buy_sell
+        description: Buy or sell indicator.
+        logicalType: string
+        physicalType: STRING
+        required: false
