@@ -1,0 +1,61 @@
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
+
+
+@dataclass
+class ColumnConfig:
+    name: str
+    logical_type: Optional[str] = None
+    physical_type: Optional[str] = None
+    description: Optional[str] = None
+    required: bool = False
+    primary_key: bool = False
+    transform_logic: Optional[str] = None
+    transform_sources: List[str] = field(default_factory=list)
+    quality: List[Dict[str, Any]] = field(default_factory=list)
+    raw: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class SourceConfig:
+    """Normalized source reference. Resolution is intentionally pluggable."""
+    name: str
+    physical_name: Optional[str] = None
+    source_type: Optional[str] = None
+    server_id: Optional[str] = None
+    raw: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class TargetConfig:
+    name: str
+    physical_name: Optional[str] = None
+    catalog: Optional[str] = None
+    schema: Optional[str] = None
+    write_mode: str = "overwrite"
+    merge_keys: List[str] = field(default_factory=list)
+
+    @property
+    def full_name(self) -> str:
+        table_name = self.physical_name or self.name
+        if self.catalog and self.schema:
+            return f"{self.catalog}.{self.schema}.{table_name}"
+        if self.schema:
+            return f"{self.schema}.{table_name}"
+        return table_name
+
+
+@dataclass
+class TableConfig:
+    contract_id: str
+    contract_name: Optional[str]
+    contract_version: str
+    api_version: str
+    status: Optional[str]
+    target: TargetConfig
+    sources: List[SourceConfig]
+    columns: List[ColumnConfig]
+    relationships: List[Dict[str, Any]] = field(default_factory=list)
+    quality_rules: List[Dict[str, Any]] = field(default_factory=list)
+    custom_properties: Dict[str, Any] = field(default_factory=dict)
+    raw_contract: Dict[str, Any] = field(default_factory=dict)
