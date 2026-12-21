@@ -1,0 +1,39 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: customer-bronze-ingestion-contract
+name: Customer Bronze Ingestion Contract
+version: 1.0.0
+status: active
+
+schema:
+  - id: customer-bronze-table
+    name: customer_bronze
+    physicalName: customer_bronze
+    logicalType: object
+    physicalType: table
+    customProperties:
+      - property: catalog
+        value: dev_catalog
+      - property: schema
+        value: bronze
+      - property: writeMode
+        value: append
+      # Framework extension stored in ODCS customProperties.
+      - property: ingestion
+        value:
+          mode: autoloader
+          sourcePath: /Volumes/dev_catalog/landing/customer/
+          sourceFormat: json
+          schemaEvolutionMode: addNewColumns
+          outputMode: append
+          triggerAvailableNow: true
+          readOptions:
+            multiLine: false
+          autoloaderOptions:
+            cloudFiles.includeExistingFiles: true
+    properties:
+      - id: customer-id
+        name: customer_id
+        logicalType: string
+        physicalType: STRING
+        required: true

@@ -1,17 +1,12 @@
 class ContractValidator:
-    """Structural and framework-specific checks; not full ODCS conformance."""
-
     SUPPORTED_WRITE_MODES = {"overwrite", "append", "merge"}
 
-    def validate(self, config):
+    def validate(self, config, require_transform_logic=True):
         errors = []
-
         if not config.contract_id:
             errors.append("Contract id is required.")
-
         if not config.target.name:
             errors.append("Target table name is required.")
-
         if not config.columns:
             errors.append("At least one target column is required.")
 
@@ -20,13 +15,11 @@ class ContractValidator:
             errors.append("Duplicate target column names found.")
 
         for column in config.columns:
-            if not column.name:
-                errors.append("A target column has no name.")
             if not column.physical_type:
                 errors.append(
                     f"physicalType is missing for column '{column.name}'."
                 )
-            if not column.transform_logic:
+            if require_transform_logic and not column.transform_logic:
                 errors.append(
                     f"transformLogic is missing for column '{column.name}'."
                 )
@@ -34,13 +27,27 @@ class ContractValidator:
         mode = (config.target.write_mode or "overwrite").lower()
         if mode not in self.SUPPORTED_WRITE_MODES:
             errors.append(f"Unsupported write mode: {mode}")
-
         if mode == "merge" and not config.target.merge_keys:
-            errors.append("mergeKeys are required for merge write mode.")
+            errors.append("mergeKeys are required for merge mode.")
 
         if errors:
-            raise ValueError(
-                "Contract validation failed:\n- " + "\n- ".join(errors)
-            )
+            raise ValueError("Contract validation failed:\\n- " + "\\n- ".join(errors))
+        return True
 
+    def validate_ingestion(self, config):
+        if config.ingestion is None:
+            raise ValueError("No ingestion configuration found.")
+
+        cfg = config.ingestion
+        errors = []
+        if cfg.mode not in {"autoloader", "batch"}:
+            errors.append("ingestion.mode must be autoloader or batch.")
+        if not cfg.source_path:
+            errors.append("ingestion.sourcePath is required.")
+        if not cfg.source_format:
+            errors.append("ingestion.sourceFormat is required.")
+
+        # Auto Loader schema/checkpoint paths are derived by the framework.
+        if errors:
+            raise ValueError("Ingestion validation failed:\\n- " + "\\n- ".join(errors))
         return True

@@ -18,12 +18,23 @@ class ColumnConfig:
 
 @dataclass
 class SourceConfig:
-    """Normalized source reference. Resolution is intentionally pluggable."""
     name: str
     physical_name: Optional[str] = None
     source_type: Optional[str] = None
     server_id: Optional[str] = None
     raw: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class IngestionConfig:
+    mode: str = "autoloader"
+    source_path: Optional[str] = None
+    source_format: Optional[str] = None
+    schema_evolution_mode: Optional[str] = None
+    output_mode: str = "append"
+    trigger_available_now: bool = False
+    read_options: Dict[str, Any] = field(default_factory=dict)
+    autoloader_options: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -36,13 +47,13 @@ class TargetConfig:
     merge_keys: List[str] = field(default_factory=list)
 
     @property
-    def full_name(self) -> str:
-        table_name = self.physical_name or self.name
+    def full_name(self):
+        table = self.physical_name or self.name
         if self.catalog and self.schema:
-            return f"{self.catalog}.{self.schema}.{table_name}"
+            return f"{self.catalog}.{self.schema}.{table}"
         if self.schema:
-            return f"{self.schema}.{table_name}"
-        return table_name
+            return f"{self.schema}.{table}"
+        return table
 
 
 @dataclass
@@ -59,3 +70,4 @@ class TableConfig:
     quality_rules: List[Dict[str, Any]] = field(default_factory=list)
     custom_properties: Dict[str, Any] = field(default_factory=dict)
     raw_contract: Dict[str, Any] = field(default_factory=dict)
+    ingestion: Optional[IngestionConfig] = None

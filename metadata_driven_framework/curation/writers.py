@@ -10,31 +10,20 @@ class DeltaWriter:
         mode = (target.write_mode or "overwrite").lower()
 
         if mode in {"overwrite", "append"}:
-            (df.write
-               .format("delta")
-               .mode(mode)
-               .saveAsTable(table_name))
+            df.write.format("delta").mode(mode).saveAsTable(table_name)
             return
 
         if mode == "merge":
             if not self.spark.catalog.tableExists(table_name):
-                raise ValueError(
-                    f"Merge target does not exist: {table_name}"
-                )
+                raise ValueError(f"Merge target does not exist: {table_name}")
             if not target.merge_keys:
-                raise ValueError("Merge keys are required.")
+                raise ValueError("mergeKeys are required.")
 
-            # Quote identifiers to support reserved words and special chars.
-            predicates = [
-                f"t.`{key.replace('`', '``')}` = "
-                f"s.`{key.replace('`', '``')}`"
-                for key in target.merge_keys
-            ]
-            condition = " AND ".join(predicates)
-
+            condition = " AND ".join(
+                [f"t.`{k}` = s.`{k}`" for k in target.merge_keys]
+            )
             (DeltaTable.forName(self.spark, table_name)
-             .alias("t")
-             .merge(df.alias("s"), condition)
+             .alias("t").merge(df.alias("s"), condition)
              .whenMatchedUpdateAll()
              .whenNotMatchedInsertAll()
              .execute())
