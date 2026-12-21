@@ -31,7 +31,7 @@ class ContractValidator:
             errors.append("mergeKeys are required for merge mode.")
 
         if errors:
-            raise ValueError("Contract validation failed:\\n- " + "\\n- ".join(errors))
+            raise ValueError("Contract validation failed:\n- " + "\n- ".join(errors))
         return True
 
     def validate_ingestion(self, config):
@@ -47,7 +47,27 @@ class ContractValidator:
         if not cfg.source_format:
             errors.append("ingestion.sourceFormat is required.")
 
-        # Auto Loader schema/checkpoint paths are derived by the framework.
+        if not config.columns:
+            errors.append("ODCS target columns are required for ingestion.")
+        for column in config.columns:
+            if not column.physical_type:
+                errors.append(
+                    f"physicalType is required for ingestion column '{column.name}'."
+                )
+
+        # CSV ingestion is header-based. The header must be present so the
+        # framework can validate the ODCS column order before selecting fields.
+        if (cfg.source_format or "").lower() == "csv":
+            header_value = cfg.read_options.get("header", True)
+            header_enabled = str(header_value).strip().lower() in {
+                "true", "1", "yes"
+            }
+            if not header_enabled:
+                errors.append(
+                    "CSV ingestion requires readOptions.header=true so the "
+                    "source columns can be checked against ODCS."
+                )
+
         if errors:
-            raise ValueError("Ingestion validation failed:\\n- " + "\\n- ".join(errors))
+            raise ValueError("Ingestion validation failed:\n- " + "\n- ".join(errors))
         return True
