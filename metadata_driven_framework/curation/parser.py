@@ -55,7 +55,15 @@ class ODCSParser:
                 logical_type=prop.get("logicalType"),
                 physical_type=prop.get("physicalType"),
                 description=prop.get("description"),
-                required=bool(prop.get("required", False)),
+                # sourceColumnRequired controls source-file column presence;
+                # nullable independently controls whether values may be NULL.
+                # Fall back to legacy required for backward compatibility.
+                source_column_required=bool(
+                    prop.get("sourceColumnRequired", prop.get("required", False))
+                ),
+                nullable=(
+                    bool(prop["nullable"]) if "nullable" in prop else None
+                ),
                 primary_key=bool(prop.get("primaryKey", False)),
                 transform_logic=prop.get("transformLogic"),
                 transform_sources=prop.get("transformSourceObjects", []) or [],

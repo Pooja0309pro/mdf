@@ -8,7 +8,8 @@ class ColumnConfig:
     logical_type: Optional[str] = None
     physical_type: Optional[str] = None
     description: Optional[str] = None
-    required: bool = False
+    source_column_required: bool = False
+    nullable: Optional[bool] = None
     primary_key: bool = False
     transform_logic: Optional[str] = None
     transform_sources: List[str] = field(default_factory=list)

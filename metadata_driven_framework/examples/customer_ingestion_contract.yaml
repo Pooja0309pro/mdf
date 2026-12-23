@@ -18,42 +18,23 @@ schema:
         value: bronze
       - property: writeMode
         value: append
-      # Framework-specific ingestion configuration.
+      # Framework extension stored in ODCS customProperties.
       - property: ingestion
         value:
           mode: autoloader
           sourcePath: /Volumes/dev_catalog/landing/customer/
-          sourceFormat: csv
-          schemaEvolutionMode: rescue
+          sourceFormat: json
+          schemaEvolutionMode: addNewColumns
           outputMode: append
           triggerAvailableNow: true
           readOptions:
-            header: "true"
-            inferSchema: "false"
-            delimiter: "|"
-            encoding: UTF-8
+            multiLine: false
           autoloaderOptions:
-            cloudFiles.includeExistingFiles: "true"
+            cloudFiles.includeExistingFiles: true
     properties:
-      # CSV header names and order must match these ODCS properties.
-      # Additional CSV columns are supported only after these columns.
       - id: customer-id
         name: customer_id
         logicalType: string
         physicalType: STRING
-        required: true
-      - id: customer-name
-        name: customer_name
-        logicalType: string
-        physicalType: STRING
-        required: true
-      - id: customer-email
-        name: customer_email
-        logicalType: string
-        physicalType: STRING
-        required: false
-      - id: customer-age
-        name: customer_age
-        logicalType: integer
-        physicalType: INT
-        required: false
+        sourceColumnRequired: true
+        nullable: false

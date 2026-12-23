@@ -112,52 +112,90 @@ class IngestionOrchestrator:
 
     @staticmethod
     def _apply_odcs_schema(df, config, source_format):
-        """Validate CSV header order and project/cast to the ODCS schema.
+        """Align CSV fields to ODCS by header name and apply ODCS types.
 
-        The first N CSV columns must exactly match the N ODCS columns in
-        order. Additional trailing CSV columns are ignored. This deliberately
-        does not attempt to reorder source fields.
+        CSV column order is not significant. Matching is case-insensitive,
+        while output names and order follow the ODCS contract. A missing
+        sourceColumnRequired column fails; any other missing contract column
+        is added as a typed NULL. This is independent of the nullable
+        attribute, which describes whether values may be NULL. Unmapped CSV
+        columns are ignored. Non-CSV formats use exact-name matching.
         """
-        expected = [column.name for column in config.columns]
-        actual = list(df.columns)
-
-        if (source_format or "").lower() == "csv":
-            if len(actual) < len(expected):
-                missing = expected[len(actual):]
-                raise ValueError(
-                    "CSV header has fewer columns than the ODCS schema. "
-                    f"Missing trailing ODCS columns: {missing}."
-                )
-
-            actual_prefix = actual[:len(expected)]
-            if actual_prefix != expected:
-                mismatch = next(
-                    (i for i, (source, target) in enumerate(
-                        zip(actual_prefix, expected)
-                    ) if source != target),
-                    None,
-                )
-                if mismatch is not None:
-                    raise ValueError(
-                        "CSV column order does not match ODCS. "
-                        f"At position {mismatch + 1}, CSV has "
-                        f"'{actual_prefix[mismatch]}' but ODCS expects "
-                        f"'{expected[mismatch]}'."
-                    )
-                raise ValueError(
-                    "CSV header does not match the ODCS column order."
-                )
-
-        # Select only ODCS columns (thereby dropping any extra trailing CSV
-        # columns) and apply the physical data types from the contract.
         from pyspark.sql import functions as F
 
-        return df.select(*[
-            F.col(f"`{column.name.replace('`', '``')}`")
-            .cast(column.physical_type)
-            .alias(column.name)
-            for column in config.columns
-        ])
+        expected_columns = config.columns
+        actual = list(df.columns)
+        source_is_csv = (source_format or "").lower() == "csv"
+
+        if source_is_csv:
+            # Build a case-insensitive index while detecting ambiguous headers.
+            actual_by_normalized_name = {}
+            for actual_name in actual:
+                normalized = actual_name.strip().casefold()
+                if normalized in actual_by_normalized_name:
+                    raise ValueError(
+                        "CSV contains duplicate or case-ambiguous column "
+                        f"headers: '{actual_by_normalized_name[normalized]}' "
+                        f"and '{actual_name}'."
+                    )
+                actual_by_normalized_name[normalized] = actual_name
+
+            expressions = []
+
+            for column in expected_columns:
+                expected_name = column.name
+                normalized_expected_name = expected_name.strip().casefold()
+                actual_name = actual_by_normalized_name.get(
+                    normalized_expected_name
+                )
+
+                if actual_name is None:
+                    if column.source_column_required:
+                        raise ValueError(
+                            f"Required source column '{expected_name}' is "
+                            "missing from the CSV header."
+                        )
+                    expressions.append(
+                        F.lit(None)
+                        .cast(column.physical_type)
+                        .alias(expected_name)
+                    )
+                    continue
+
+                escaped_actual_name = actual_name.replace("`", "``")
+                expressions.append(
+                    F.col(f"`{escaped_actual_name}`")
+                    .cast(column.physical_type)
+                    .alias(expected_name)
+                )
+
+            # Select only ODCS fields. Unknown CSV columns are intentionally
+            # ignored, regardless of where they occur in the source header.
+            return df.select(*expressions)
+
+        actual_set = set(actual)
+        missing = [
+            column.name for column in expected_columns
+            if column.source_column_required and column.name not in actual_set
+        ]
+        if missing:
+            raise ValueError(
+                f"Source data is missing required source columns: {missing}."
+            )
+
+        expressions = []
+        for column in expected_columns:
+            if column.name in actual_set:
+                expressions.append(
+                    F.col(f"`{column.name.replace('`', '``')}`")
+                    .cast(column.physical_type)
+                    .alias(column.name)
+                )
+            else:
+                expressions.append(
+                    F.lit(None).cast(column.physical_type).alias(column.name)
+                )
+        return df.select(*expressions)
 
     def execute(self, config):
         from .validator import ContractValidator
