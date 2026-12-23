@@ -1,8 +1,9 @@
+
 apiVersion: v3.1.0
 kind: DataContract
-id: murex-trade-bronze-ingestion-v1
-name: MUREX Core Trade Bronze Ingestion Contract
-version: 1.0.0
+id: murex-trade-bronze-ingestion-v2
+name: MUREX Trade Bronze Ingestion Contract
+version: 2.0.0
 status: active
 
 schema:
@@ -11,17 +12,18 @@ schema:
     physicalName: murex_trade_bronze
     logicalType: object
     physicalType: table
-    description: >-
-      Bronze landing representation of the MUREX core trade extract represented
-      by DYN_TRN_TP_REP. The columns below are illustrative test fields and
-      must be aligned to the actual client CSV header before production use.
+    description: >
+      MUREX trade Bronze ingestion contract.
+      Includes optional columns for testing missing source fields.
+
     customProperties:
       - property: catalog
         value: mizuhopoc
       - property: schema
         value: bronze
       - property: writeMode
-        value: append
+        value: overwrite
+
       - property: ingestion
         value:
           mode: autoloader
@@ -32,71 +34,105 @@ schema:
           triggerAvailableNow: true
           readOptions:
             header: "true"
-            inferSchema: "false"
             delimiter: "|"
+            inferSchema: "false"
             encoding: UTF-8
-            dateFormat: yyyy-MM-dd
-            timestampFormat: yyyy-MM-dd HH:mm:ss
           autoloaderOptions:
             cloudFiles.includeExistingFiles: "true"
+
     properties:
+      # Columns present in the CSV file
+
       - id: trade-id
         name: trade_id
-        description: MUREX trade identifier.
         logicalType: string
         physicalType: STRING
-        required: true
+        sourceColumnRequired: true
+        nullable: false
+        primaryKey: true
+
       - id: trade-reference
         name: trade_reference
-        description: Business trade reference.
         logicalType: string
         physicalType: STRING
-        required: true
+        sourceColumnRequired: true
+        nullable: false
+
       - id: trade-status
         name: trade_status
-        description: Current trade status in the extract.
         logicalType: string
         physicalType: STRING
-        required: false
+        sourceColumnRequired: true
+        nullable: true
+
       - id: trade-date
         name: trade_date
-        description: Trade execution date in yyyy-MM-dd format.
         logicalType: date
         physicalType: DATE
-        required: true
+        sourceColumnRequired: true
+        nullable: false
+
       - id: maturity-date
         name: maturity_date
-        description: Contractual maturity date in yyyy-MM-dd format.
         logicalType: date
         physicalType: DATE
-        required: false
+        sourceColumnRequired: true
+        nullable: true
+
       - id: counterparty
         name: counterparty
-        description: Counterparty business name or code.
         logicalType: string
         physicalType: STRING
-        required: false
+        sourceColumnRequired: true
+        nullable: true
+
       - id: product-type
         name: product_type
-        description: MUREX product or trade family.
         logicalType: string
         physicalType: STRING
-        required: false
+        sourceColumnRequired: true
+        nullable: true
+
       - id: notional-amount
         name: notional_amount
-        description: Trade notional amount.
         logicalType: number
         physicalType: DECIMAL(20,4)
-        required: false
+        sourceColumnRequired: true
+        nullable: true
+
       - id: currency
         name: currency
-        description: Notional currency code.
         logicalType: string
         physicalType: STRING
-        required: false
+        sourceColumnRequired: true
+        nullable: true
+
       - id: buy-sell
         name: buy_sell
-        description: Buy or sell indicator.
         logicalType: string
         physicalType: STRING
-        required: false
+        sourceColumnRequired: true
+        nullable: true
+
+      # Optional columns deliberately absent from the CSV
+
+      - id: trade-portfolio
+        name: trade_portfolio
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: false
+        nullable: true
+
+      - id: trade-entity
+        name: trade_entity
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: false
+        nullable: true
+
+      - id: trade-global-id
+        name: trade_global_id
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: false
+        nullable: true
