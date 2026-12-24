@@ -1,3 +1,6 @@
+from .models import AUDIT_COLUMN_NAMES, RESCUED_DATA_SOURCE_COLUMN
+
+
 class ContractValidator:
     SUPPORTED_WRITE_MODES = {"overwrite", "append", "merge"}
 
@@ -54,6 +57,22 @@ class ContractValidator:
                 errors.append(
                     f"physicalType is required for ingestion column '{column.name}'."
                 )
+
+        # Audit columns are added by the framework and must not be declared
+        # (case-insensitive) as ODCS contract columns.
+        reserved = {
+            name.casefold()
+            for name in (*AUDIT_COLUMN_NAMES, RESCUED_DATA_SOURCE_COLUMN)
+        }
+        clashes = [
+            column.name for column in config.columns
+            if column.name.strip().casefold() in reserved
+        ]
+        if clashes:
+            errors.append(
+                "Contract columns use names reserved for framework audit "
+                f"columns: {clashes}."
+            )
 
         # CSV ingestion is header-based. The header must be present so the
         # framework can validate the ODCS column order before selecting fields.

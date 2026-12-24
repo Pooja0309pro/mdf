@@ -2,6 +2,20 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 
+# Technical audit columns appended by the ingestion framework to every Bronze
+# table, after the ODCS contract columns. Contract columns must not use these.
+AUDIT_COLUMN_NAMES = (
+    "source_file_path",
+    "source_file_name",
+    "load_id",
+    "load_timestamp",
+    "rescued_data",
+)
+
+# Column name Spark / Auto Loader uses for rescued (unparseable) data.
+RESCUED_DATA_SOURCE_COLUMN = "_rescued_data"
+
+
 @dataclass
 class ColumnConfig:
     name: str
