@@ -8,8 +8,8 @@ status: active
 
 schema:
   - id: murex-trade-bronze-table
-    name: murex_trade_bronze
-    physicalName: murex_trade_bronze
+    name: murex_trade_1_bronze
+    physicalName: murex_trade_1_bronze
     logicalType: object
     physicalType: table
     description: >
