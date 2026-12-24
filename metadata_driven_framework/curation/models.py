@@ -27,6 +27,8 @@ class ColumnConfig:
     primary_key: bool = False
     transform_logic: Optional[str] = None
     transform_sources: List[str] = field(default_factory=list)
+    # Value used when transformLogic evaluates to NULL (ODCS defaultValue).
+    default_value: Any = None
     quality: List[Dict[str, Any]] = field(default_factory=list)
     raw: Dict[str, Any] = field(default_factory=dict)
 
@@ -86,3 +88,6 @@ class TableConfig:
     custom_properties: Dict[str, Any] = field(default_factory=dict)
     raw_contract: Dict[str, Any] = field(default_factory=dict)
     ingestion: Optional[IngestionConfig] = None
+    # Ordered curation steps (filter / join / deduplicate) from
+    # customProperties 'mdf.transformations'. Applied before column mapping.
+    transformations: List[Dict[str, Any]] = field(default_factory=list)

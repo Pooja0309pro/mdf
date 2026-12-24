@@ -67,14 +67,34 @@ class ODCSParser:
                 primary_key=bool(prop.get("primaryKey", False)),
                 transform_logic=prop.get("transformLogic"),
                 transform_sources=prop.get("transformSourceObjects", []) or [],
+                default_value=prop.get("defaultValue"),
                 quality=prop.get("quality", []) or [],
                 raw=prop
             ))
 
+        transformations = custom.get("mdf.transformations") or []
+        if not isinstance(transformations, list):
+            raise ValueError(
+                "customProperties 'mdf.transformations' must be a list."
+            )
+        for step in transformations:
+            # YAML 1.1 (PyYAML) parses an unquoted 'on' key as boolean True.
+            # Restore it so join steps can use the natural key name.
+            if isinstance(step, dict) and True in step and "on" not in step:
+                step["on"] = step.pop(True)
+
+        # Join aliases are resolved by the curation engine from the join
+        # step's table, so they are not caller-supplied source objects.
+        join_aliases = {
+            step.get("alias") for step in transformations
+            if isinstance(step, dict)
+            and str(step.get("type", "")).strip().lower() == "join"
+        }
+
         source_names = []
         for col in columns:
             for name in col.transform_sources:
-                if name not in source_names:
+                if name not in source_names and name not in join_aliases:
                     source_names.append(name)
 
         target = TargetConfig(
@@ -99,7 +119,8 @@ class ODCSParser:
             quality_rules=table.get("quality", []) or [],
             custom_properties=custom,
             raw_contract=contract,
-            ingestion=ingestion
+            ingestion=ingestion,
+            transformations=transformations
         )
 
     @staticmethod

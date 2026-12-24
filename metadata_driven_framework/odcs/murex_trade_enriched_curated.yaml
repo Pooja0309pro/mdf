@@ -1,0 +1,205 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-trade-enriched-curated-v1
+name: MUREX Trade Enriched Curated Contract
+version: 1.0.0
+status: active
+
+schema:
+  - id: murex-trade-enriched-curated-table
+    name: murex_trade_enriched_curated
+    physicalName: murex_trade_enriched_curated
+    logicalType: object
+    physicalType: table
+    description: >-
+      Curated MUREX trades built from the Bronze trade table. Demonstrates the
+      framework transformation steps: filter, deduplicate, left join to the
+      counterparty reference table, and column default values.
+    customProperties:
+      - property: catalog
+        value: mizuhopoc
+      - property: schema
+        value: curated
+      - property: writeMode
+        value: overwrite
+      # Primary source table, exposed to steps and transformLogic under the
+      # logical name used in transformSourceObjects (trade_bronze).
+      - property: sourceCatalog
+        value: mizuhopoc
+      - property: sourceSchema
+        value: bronze
+      - property: sourceTable
+        value: murex_trade_1_bronze
+
+      # Ordered curation steps, applied before column mapping.
+      # Conditions and keys use Bronze (source) column names.
+      - property: mdf.transformations
+        value:
+          # 1. Keep only valid, non-cancelled trades.
+          - type: filter
+            conditions:
+              - "trade_bronze.trade_id IS NOT NULL"
+              - "upper(trim(trade_bronze.trade_status)) <> 'CANCELLED'"
+
+          # 2. One row per trade: latest load, then latest source file.
+          - type: deduplicate
+            keys:
+              - trade_bronze.trade_id
+            orderBy:
+              - trade_bronze.load_timestamp DESC
+              - trade_bronze.source_file_name DESC
+
+          # 3. Enrich with counterparty reference data.
+          #    how: left keeps trades without a match; use inner to drop them.
+          - type: join
+            table: mizuhopoc.default.murex_counterparties
+            alias: cpty
+            how: left
+            on: "upper(trim(trade_bronze.counterparty)) = upper(trim(cpty.counterparty_id))"
+
+    properties:
+      - id: trade-id
+        name: trade_id
+        description: MUREX trade identifier.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "trade_bronze.trade_id"
+        required: true
+        primaryKey: true
+
+      - id: trade-reference
+        name: trade_reference
+        description: Business trade reference, trimmed.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "trim(trade_bronze.trade_reference)"
+
+      - id: trade-status
+        name: trade_status
+        description: Trade status normalised to uppercase.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "upper(trim(trade_bronze.trade_status))"
+
+      - id: trade-date
+        name: trade_date
+        description: Trade execution date.
+        logicalType: date
+        physicalType: DATE
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "trade_bronze.trade_date"
+        required: true
+
+      - id: maturity-date
+        name: maturity_date
+        description: Contractual maturity date.
+        logicalType: date
+        physicalType: DATE
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "trade_bronze.maturity_date"
+
+      - id: trade-year
+        name: trade_year
+        description: Calculated column - calendar year of the trade date.
+        logicalType: integer
+        physicalType: INT
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "year(trade_bronze.trade_date)"
+
+      - id: product-type
+        name: product_type
+        description: Product or trade family, normalised to uppercase.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "upper(trim(trade_bronze.product_type))"
+
+      - id: notional-amount
+        name: notional_amount
+        description: Trade notional amount.
+        logicalType: number
+        physicalType: DECIMAL(20,4)
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "trade_bronze.notional_amount"
+
+      - id: currency
+        name: currency
+        description: Notional currency code, uppercase; UNKNOWN when missing.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "upper(trim(trade_bronze.currency))"
+        defaultValue: UNKNOWN
+
+      - id: buy-sell
+        name: buy_sell
+        description: Buy or sell indicator, normalised to uppercase.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "upper(trim(trade_bronze.buy_sell))"
+
+      - id: trade-portfolio
+        name: trade_portfolio
+        description: Trade portfolio; UNASSIGNED when not provided by the source.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "trade_bronze.trade_portfolio"
+        defaultValue: UNASSIGNED
+
+      - id: counterparty
+        name: counterparty
+        description: Counterparty code as received from MUREX, trimmed.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "trim(trade_bronze.counterparty)"
+
+      # Enrichment from the joined counterparty reference table (alias cpty).
+      - id: counterparty-legal-name
+        name: counterparty_legal_name
+        description: Counterparty legal name; UNKNOWN when no reference match.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [cpty]
+        transformLogic: "cpty.legal_name"
+        defaultValue: UNKNOWN
+
+      - id: counterparty-country
+        name: counterparty_country
+        description: Counterparty country code; UNKNOWN when no reference match.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [cpty]
+        transformLogic: "cpty.country"
+        defaultValue: UNKNOWN
+
+      - id: counterparty-rating
+        name: counterparty_rating
+        description: Counterparty credit rating; NR (not rated) when no match.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [cpty]
+        transformLogic: "cpty.rating"
+        defaultValue: NR
+
+      # Lineage back to Bronze.
+      - id: source-file-name
+        name: source_file_name
+        description: Bronze source file the curated row came from.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "trade_bronze.source_file_name"
+
+      - id: source-load-id
+        name: source_load_id
+        description: Bronze ingestion load_id of the curated row.
+        logicalType: string
+        physicalType: STRING
+        transformSourceObjects: [trade_bronze]
+        transformLogic: "trade_bronze.load_id"
