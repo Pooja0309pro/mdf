@@ -1,0 +1,1121 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dyn_trn_tp_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dyn-trn-tp-rep-bronze-ingestion
+name: MUREX DYN_TRN_TP_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dyn-trn-tp-rep-bronze-table
+  name: dyn_trn_tp_rep
+  physicalName: dyn_trn_tp_rep
+  logicalType: object
+  physicalType: table
+  description: 'Main trade table_ This will be populated for all trade transactions, regardless of the
+    product type_
+
+    The main key used for this table is M_NB & M_TP_PFOLIO_ This will be used to indentify a unique transaction_
+
+    For transaction daily refresh date, it is expected that RDP when consuming this file, will need to
+    create a system field based on DBF_PS_DATE_REP_ M_NB, M_TP_PFOLIO & DBF_PS_DATE_REP will be used together
+    to identify a specific unique trade record on the chosen daily snapshot_'
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dyn_trn_tp_rep
+      version: '0.1'
+      sourceTable: DYN_TRN_TP_REP
+      fileNamePattern: DYN_TRN_TP_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dyn_trn_tp_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+        dateFormat: yyyyMMdd
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DYN_TRN_TP_REP_ES1_*.csv
+  properties:
+  - id: m-nb
+    name: m_nb
+    logicalType: integer
+    physicalType: BIGINT
+    description: Trn# (Internal)
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-tp-pfolio
+    name: m_tp_pfolio
+    logicalType: string
+    physicalType: STRING
+    description: Portfolio
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-tp-buy
+    name: m_tp_buy
+    logicalType: string
+    physicalType: STRING
+    description: BUY/SELL
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-contract
+    name: m_contract
+    logicalType: integer
+    physicalType: BIGINT
+    description: Contract reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-vs2
+    name: m_cnt_vs2
+    logicalType: integer
+    physicalType: INT
+    description: Contract version
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-trn-fmly
+    name: m_trn_fmly
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Fmly
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-trn-grp
+    name: m_trn_grp
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Group
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-trn-type
+    name: m_trn_type
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cmp-ext
+    name: m_cmp_ext
+    logicalType: integer
+    physicalType: BIGINT
+    description: Component extension reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cmp-stlmtd
+    name: m_cmp_stlmtd
+    logicalType: string
+    physicalType: STRING
+    description: Trade settlement method
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cmp-typdsc
+    name: m_cmp_typdsc
+    logicalType: string
+    physicalType: STRING
+    description: Trade typology Desc
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cmp-typo
+    name: m_cmp_typo
+    logicalType: string
+    physicalType: STRING
+    description: Trade typology
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevt2
+    name: m_cntlevt2
+    logicalType: integer
+    physicalType: BIGINT
+    description: Contract last event reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtac2
+    name: m_cntlevtac2
+    logicalType: integer
+    physicalType: INT
+    description: Contract last event action
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtad2
+    name: m_cntlevtad2
+    logicalType: date
+    physicalType: DATE
+    description: Contract last event actual date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtdt2
+    name: m_cntlevtdt2
+    logicalType: date
+    physicalType: DATE
+    description: Contract last event date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtid2
+    name: m_cntlevtid2
+    logicalType: date
+    physicalType: DATE
+    description: Contract last event impact date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtl2
+    name: m_cntlevtl2
+    logicalType: string
+    physicalType: STRING
+    description: Contract last event label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtld2
+    name: m_cntlevtld2
+    logicalType: date
+    physicalType: DATE
+    description: Contract last event login date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtor2
+    name: m_cntlevtor2
+    logicalType: integer
+    physicalType: BIGINT
+    description: Contract last event origin reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtvs2
+    name: m_cntlevtvs2
+    logicalType: integer
+    physicalType: INT
+    description: Contract last event version
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlimpdt2
+    name: m_cntlimpdt2
+    logicalType: date
+    physicalType: DATE
+    description: Contract last impact event date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlimpl2
+    name: m_cntlimpl2
+    logicalType: string
+    physicalType: STRING
+    description: Contract last impact event label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-srcmod
+    name: m_cnt_srcmod
+    logicalType: string
+    physicalType: STRING
+    description: Contract source module
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-srcsys
+    name: m_cnt_srcsys
+    logicalType: string
+    physicalType: STRING
+    description: Contract source system
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-stlmtd
+    name: m_cnt_stlmtd
+    logicalType: string
+    physicalType: STRING
+    description: Contract settlement method
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-typo
+    name: m_cnt_typo
+    logicalType: string
+    physicalType: STRING
+    description: Contract typology
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-typoid
+    name: m_cnt_typoid
+    logicalType: integer
+    physicalType: INT
+    description: Contract Typo Id
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-fopinitg
+    name: m_fopinitg
+    logicalType: string
+    physicalType: STRING
+    description: FOP Initiator group
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-fopinitu
+    name: m_fopinitu
+    logicalType: string
+    physicalType: STRING
+    description: FOP Initiator user
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-gxit-date
+    name: m_gxit_date
+    logicalType: date
+    physicalType: DATE
+    description: Global termination date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-instrlabel
+    name: m_instrlabel
+    logicalType: string
+    physicalType: STRING
+    description: Instrument label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-instrument
+    name: m_instrument
+    logicalType: string
+    physicalType: STRING
+    description: Instrument displayed label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-logpackid
+    name: m_logpackid
+    logicalType: string
+    physicalType: STRING
+    description: Contract logical package ID
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-nb-ext
+    name: m_nb_ext
+    logicalType: integer
+    physicalType: BIGINT
+    description: Trn# (External)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-package
+    name: m_package
+    logicalType: integer
+    physicalType: BIGINT
+    description: Package reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-qty-index
+    name: m_qty_index
+    logicalType: integer
+    physicalType: INT
+    description: Quantity Index
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-rsksection
+    name: m_rsksection
+    logicalType: string
+    physicalType: STRING
+    description: Risk Section
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-stp-status
+    name: m_stp_status
+    logicalType: string
+    physicalType: STRING
+    description: Contract validation level status
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-accsct
+    name: m_tp_accsct
+    logicalType: string
+    physicalType: STRING
+    description: Accounting Section
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-buy-e
+    name: m_tp_buy_e
+    logicalType: string
+    physicalType: STRING
+    description: BUY/SELL (Extended)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cntrp
+    name: m_tp_cntrp
+    logicalType: string
+    physicalType: STRING
+    description: Counterpart label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cntrpcy
+    name: m_tp_cntrpcy
+    logicalType: string
+    physicalType: STRING
+    description: Counterparty country
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cntrpid
+    name: m_tp_cntrpid
+    logicalType: string
+    physicalType: STRING
+    description: Counterpart ID
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cntrplb
+    name: m_tp_cntrplb
+    logicalType: string
+    physicalType: STRING
+    description: Counterparty Full name
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cp
+    name: m_tp_cp
+    logicalType: string
+    physicalType: STRING
+    description: Call/Put (C/P)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-creator
+    name: m_tp_creator
+    logicalType: integer
+    physicalType: BIGINT
+    description: Creator
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-dtesys
+    name: m_tp_dtesys
+    logicalType: date
+    physicalType: DATE
+    description: Sys_Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-dtetrn
+    name: m_tp_dtetrn
+    logicalType: date
+    physicalType: DATE
+    description: Trn_Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-entity
+    name: m_tp_entity
+    logicalType: string
+    physicalType: STRING
+    description: Entity
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-gid
+    name: m_tp_gid
+    logicalType: string
+    physicalType: STRING
+    description: Global ID
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-int
+    name: m_tp_int
+    logicalType: string
+    physicalType: STRING
+    description: Internal
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-purpose
+    name: m_tp_purpose
+    logicalType: string
+    physicalType: STRING
+    description: Trade purpose
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-rootcnt
+    name: m_tp_rootcnt
+    logicalType: integer
+    physicalType: BIGINT
+    description: Root Contract
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-type
+    name: m_tp_type
+    logicalType: string
+    physicalType: STRING
+    description: Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-typo
+    name: m_tp_typo
+    logicalType: string
+    physicalType: STRING
+    description: Trade category
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-udf-ref2
+    name: m_udf_ref2
+    logicalType: integer
+    physicalType: BIGINT
+    description: Component UDF reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-h-tagdata
+    name: m_h_tagdata
+    logicalType: string
+    physicalType: STRING
+    description: TAGDATA for trade details
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-status2
+    name: m_tp_status2
+    logicalType: string
+    physicalType: STRING
+    description: Trade status
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-lentdsp
+    name: m_tp_lentdsp
+    logicalType: string
+    physicalType: STRING
+    description: Legal entity (Dsp_ Label)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-iqtys
+    name: m_tp_iqtys
+    logicalType: number
+    physicalType: DECIMAL(24,8)
+    description: Initial Quantity
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-clear-sts
+    name: m_clear_sts
+    logicalType: string
+    physicalType: STRING
+    description: 'Trade: Clearing status'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-clear-ts-d
+    name: m_clear_ts_d
+    logicalType: date
+    physicalType: DATE
+    description: 'Trade: Clearing timestamp date'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-clear-ts-h
+    name: m_clear_ts_h
+    logicalType: string
+    physicalType: STRING
+    description: 'Trade: Clearing timestamp time'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlactor
+    name: m_cntlactor
+    logicalType: string
+    physicalType: STRING
+    description: Contract last actor
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevt
+    name: m_cntlevt
+    logicalType: integer
+    physicalType: BIGINT
+    description: Contract last event reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtad
+    name: m_cntlevtad
+    logicalType: date
+    physicalType: DATE
+    description: Contract last event actual date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtdt
+    name: m_cntlevtdt
+    logicalType: date
+    physicalType: DATE
+    description: Contract last event date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtid
+    name: m_cntlevtid
+    logicalType: date
+    physicalType: DATE
+    description: Contract last event impact date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlevtl
+    name: m_cntlevtl
+    logicalType: string
+    physicalType: STRING
+    description: Contract last event label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlimpl
+    name: m_cntlimpl
+    logicalType: string
+    physicalType: STRING
+    description: Contract last impact event label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlvttsd
+    name: m_cntlvttsd
+    logicalType: date
+    physicalType: DATE
+    description: Contract last event timestamp date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cntlvttsh
+    name: m_cntlvttsh
+    logicalType: string
+    physicalType: STRING
+    description: Contract last event timestamp time
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-cld-ok
+    name: m_cnt_cld_ok
+    logicalType: string
+    physicalType: STRING
+    description: Contract clearing decision
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-evttsd
+    name: m_cnt_evttsd
+    logicalType: date
+    physicalType: DATE
+    description: Contract origin event timestamp date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-evttsh
+    name: m_cnt_evttsh
+    logicalType: string
+    physicalType: STRING
+    description: Contract origin event timestamp time
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-vs
+    name: m_cnt_vs
+    logicalType: integer
+    physicalType: INT
+    description: Contract version
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-c-cur-pl
+    name: m_c_cur_pl
+    logicalType: string
+    physicalType: STRING
+    description: PL currency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-exec-mic
+    name: m_exec_mic
+    logicalType: string
+    physicalType: STRING
+    description: 'Trade: Market identifier code of execution venue'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-foplactg
+    name: m_foplactg
+    logicalType: string
+    physicalType: STRING
+    description: FOP Last actor group
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-foplactu
+    name: m_foplactu
+    logicalType: string
+    physicalType: STRING
+    description: FOP Last actor user
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-gc-ind
+    name: m_gc_ind
+    logicalType: string
+    physicalType: STRING
+    description: 'Trade: General collateral indicator'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-instrref
+    name: m_instrref
+    logicalType: string
+    physicalType: STRING
+    description: Instrument reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mp-uprccl
+    name: m_mp_uprccl
+    logicalType: number
+    physicalType: DECIMAL(22,8)
+    description: Unitary closing price(Closing)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mrpl-date
+    name: m_mrpl_date
+    logicalType: date
+    physicalType: DATE
+    description: 'Replacement: Date'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-pl-fepayf
+    name: m_pl_fepayf
+    logicalType: number
+    physicalType: DECIMAL(23,6)
+    description: Brokerage fees (future) - Discounting
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-s-pricef
+    name: m_s_pricef
+    logicalType: number
+    physicalType: DECIMAL(19,5)
+    description: Price factor
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-broker
+    name: m_tp_broker
+    logicalType: string
+    physicalType: STRING
+    description: Broker
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-brolbl
+    name: m_tp_brolbl
+    logicalType: string
+    physicalType: STRING
+    description: Broker label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-broref
+    name: m_tp_broref
+    logicalType: integer
+    physicalType: BIGINT
+    description: Broker reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cntrprf
+    name: m_tp_cntrprf
+    logicalType: integer
+    physicalType: BIGINT
+    description: Counterpart ref
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-fee
+    name: m_tp_fee
+    logicalType: number
+    physicalType: DECIMAL(16,3)
+    description: B_Fee
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-feecur
+    name: m_tp_feecur
+    logicalType: string
+    physicalType: STRING
+    description: B_CurFee
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-feedat
+    name: m_tp_feedat
+    logicalType: date
+    physicalType: DATE
+    description: B_FeeDate
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-feesrc
+    name: m_tp_feesrc
+    logicalType: string
+    physicalType: STRING
+    description: B_Fee source
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-feetyp
+    name: m_tp_feetyp
+    logicalType: string
+    physicalType: STRING
+    description: B_FeeType
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-lentlbl
+    name: m_tp_lentlbl
+    logicalType: string
+    physicalType: STRING
+    description: Legal entity (Label)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-timsys
+    name: m_tp_timsys
+    logicalType: string
+    physicalType: STRING
+    description: Sys_Time
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-trader
+    name: m_tp_trader
+    logicalType: string
+    physicalType: STRING
+    description: Trader
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-initsd
+    name: m_tp_initsd
+    logicalType: string
+    physicalType: STRING
+    description: Initiator side (Y/N)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-evtdt
+    name: m_cnt_evtdt
+    logicalType: date
+    physicalType: DATE
+    description: Contract origin event date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cmnt0
+    name: m_tp_cmnt0
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Comment
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cmnt1
+    name: m_tp_cmnt1
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Comment
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cmnt2
+    name: m_tp_cmnt2
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Comment
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-accamt
+    name: m_tp_accamt
+    logicalType: number
+    physicalType: DECIMAL(25,8)
+    description: Accrued Amount
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cancby
+    name: m_tp_cancby
+    logicalType: string
+    physicalType: STRING
+    description: Cancellable by
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cmntxt
+    name: m_tp_cmntxt
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Comment External
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-confirm
+    name: m_tp_confirm
+    logicalType: string
+    physicalType: STRING
+    description: Confirmable/Non confirmable
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-dmktndx
+    name: m_tp_dmktndx
+    logicalType: string
+    physicalType: STRING
+    description: Displayed market index
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-noticed
+    name: m_tp_noticed
+    logicalType: date
+    physicalType: DATE
+    description: Notice date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-pfl-id
+    name: m_tp_pfl_id
+    logicalType: integer
+    physicalType: BIGINT
+    description: Portfolio ID
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-pricedn
+    name: m_tp_pricedn
+    logicalType: string
+    physicalType: STRING
+    description: Displayed price (Notation)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-smrte
+    name: m_tp_smrte
+    logicalType: number
+    physicalType: DECIMAL(24,11)
+    description: Sales:Rate
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-tsd
+    name: m_tp_tsd
+    logicalType: date
+    physicalType: DATE
+    description: Trade insertion timestamp date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-tsh
+    name: m_tp_tsh
+    logicalType: string
+    physicalType: STRING
+    description: Trade insertion timestamp time
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-uinstyp
+    name: m_tp_uinstyp
+    logicalType: string
+    physicalType: STRING
+    description: Underlying instrument type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-uqty
+    name: m_tp_uqty
+    logicalType: string
+    physicalType: STRING
+    description: Quantity unit
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-uqtyeq
+    name: m_tp_uqtyeq
+    logicalType: string
+    physicalType: STRING
+    description: Equivalent quantity unit
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-xdsrd
+    name: m_tp_xdsrd
+    logicalType: date
+    physicalType: DATE
+    description: 'Ex Date: Call Start Date'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-sett-type
+    name: m_sett_type
+    logicalType: string
+    physicalType: STRING
+    description: 'Trade: Settlement type'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-paycur
+    name: m_tp_paycur
+    logicalType: string
+    physicalType: STRING
+    description: Payout Cur
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-seccmt1
+    name: m_tp_seccmt1
+    logicalType: string
+    physicalType: STRING
+    description: Security comment 1
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-seccmt2
+    name: m_tp_seccmt2
+    logicalType: string
+    physicalType: STRING
+    description: Security comment 2
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-secexdd
+    name: m_tp_secexdd
+    logicalType: date
+    physicalType: DATE
+    description: Security ex-div_Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-secexdf
+    name: m_tp_secexdf
+    logicalType: string
+    physicalType: STRING
+    description: Security ex-div(Y/N)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-secstl
+    name: m_tp_secstl
+    logicalType: string
+    physicalType: STRING
+    description: Security settlement convention
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-cusip
+    name: m_tp_cusip
+    logicalType: string
+    physicalType: STRING
+    description: CUSIP
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-isin
+    name: m_tp_isin
+    logicalType: string
+    physicalType: STRING
+    description: ISIN
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-sedol
+    name: m_tp_sedol
+    logicalType: string
+    physicalType: STRING
+    description: SEDOL
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-org
+    name: m_cnt_org
+    logicalType: integer
+    physicalType: BIGINT
+    description: Contract Origin Reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-ipaycvc
+    name: m_tp_ipaycvc
+    logicalType: string
+    physicalType: STRING
+    description: Converted initial payment currency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-rep-date2
+    name: m_rep_date2
+    logicalType: date
+    physicalType: DATE
+    description: Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cnt-usg
+    name: m_cnt_usg
+    logicalType: string
+    physicalType: STRING
+    description: Contract usage
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-acccpn
+    name: m_tp_acccpn
+    logicalType: number
+    physicalType: DECIMAL(12,7)
+    description: Initial accrued coupon
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-lentref
+    name: m_tp_lentref
+    logicalType: integer
+    physicalType: BIGINT
+    description: Legal entity (Ref)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-lstotc
+    name: m_tp_lstotc
+    logicalType: string
+    physicalType: STRING
+    description: Listed/OTC (L/O)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-moplst
+    name: m_tp_moplst
+    logicalType: integer
+    physicalType: INT
+    description: Last market operation
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-moplstl
+    name: m_tp_moplstl
+    logicalType: string
+    physicalType: STRING
+    description: Last market operation (Label)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-paynet
+    name: m_tp_paynet
+    logicalType: string
+    physicalType: STRING
+    description: Payment netting flag (Y/N)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-prg-ref
+    name: m_tp_prg_ref
+    logicalType: integer
+    physicalType: BIGINT
+    description: Purge Reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-dtefst
+    name: m_tp_dtefst
+    logicalType: date
+    physicalType: DATE
+    description: 'Date: Period calc_ start'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-priced
+    name: m_tp_priced
+    logicalType: number
+    physicalType: DECIMAL(25,8)
+    description: Price in display format
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-strike
+    name: m_tp_strike
+    logicalType: number
+    physicalType: DECIMAL(18,8)
+    description: Strike
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-ipay
+    name: m_tp_ipay
+    logicalType: number
+    physicalType: DECIMAL(22,8)
+    description: Initial payment
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-ipaycur
+    name: m_tp_ipaycur
+    logicalType: string
+    physicalType: STRING
+    description: Initial payment currency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-dteundi
+    name: m_tp_dteundi
+    logicalType: date
+    physicalType: DATE
+    description: 'Date: Underlying delivery'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-price
+    name: m_tp_price
+    logicalType: number
+    physicalType: DECIMAL(25,8)
+    description: InitialPrice
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tp-dvcs
+    name: m_tp_dvcs
+    logicalType: string
+    physicalType: STRING
+    description: American/European (A/E)
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

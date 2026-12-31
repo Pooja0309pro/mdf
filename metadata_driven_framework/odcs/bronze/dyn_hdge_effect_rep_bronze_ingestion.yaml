@@ -1,0 +1,202 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dyn_hdge_effect_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dyn-hdge-effect-rep-bronze-ingestion
+name: MUREX DYN_HDGE_EFFECT_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dyn-hdge-effect-rep-bronze-table
+  name: dyn_hdge_effect_rep
+  physicalName: dyn_hdge_effect_rep
+  logicalType: object
+  physicalType: table
+  description: Table stores the results of hedge effectiveness calculations in Murex_ It captures quantitative
+    effectiveness measurements used in hedge accounting to assess whether a designated hedge relationship
+    remains effective over time_ This table supports Finance (hedge accounting), Risk monitoring, and
+    audit traceability, and does not contain trade economics_The main key used for this table is M_REFERENCE
+    in order to identify the unique transactions_ For daily refresh date, it is expected that RDP when
+    consuming this file, will need to create a date field based on DBF_PS_DATE_REP_ M_REFERENCE & DBF_PS_DATE_REP
+    will be used together to identify a specific unique trade record on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dyn_hdge_effect_rep
+      version: '0.1'
+      sourceTable: DYN_HDGE_EFFECT_REP
+      fileNamePattern: DYN_HDGE_EFFECT_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dyn_hdge_effect_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+        dateFormat: yyyyMMdd
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DYN_HDGE_EFFECT_REP_ES1_*.csv
+  properties:
+  - id: m-reference
+    name: m_reference
+    logicalType: integer
+    physicalType: BIGINT
+    description: Reference
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-assessme1
+    name: m_assessme1
+    logicalType: string
+    physicalType: STRING
+    description: AssessmentFormula
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-assessme2
+    name: m_assessme2
+    logicalType: string
+    physicalType: STRING
+    description: AssessmentResult
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-assessme3
+    name: m_assessme3
+    logicalType: string
+    physicalType: STRING
+    description: Assessment
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-assessmen
+    name: m_assessmen
+    logicalType: date
+    physicalType: DATE
+    description: AssessmentDate
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-effective
+    name: m_effective
+    logicalType: integer
+    physicalType: BIGINT
+    description: Effectiveness
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-hedgedleg
+    name: m_hedgedleg
+    logicalType: string
+    physicalType: STRING
+    description: HedgedLegCurrency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-hedgedres
+    name: m_hedgedres
+    logicalType: string
+    physicalType: STRING
+    description: HedgedResult
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-hedgingle
+    name: m_hedgingle
+    logicalType: string
+    physicalType: STRING
+    description: HedgingLegCurrency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-hedgingre
+    name: m_hedgingre
+    logicalType: string
+    physicalType: STRING
+    description: HedgingResult
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mt-man-co
+    name: m_mt_man_co
+    logicalType: integer
+    physicalType: INT
+    description: MT_Man_Conf
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mt-thresh
+    name: m_mt_thresh
+    logicalType: string
+    physicalType: STRING
+    description: MT_Threshold
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mt-tolera
+    name: m_mt_tolera
+    logicalType: string
+    physicalType: STRING
+    description: MT_Tolerance
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mt-type
+    name: m_mt_type
+    logicalType: string
+    physicalType: STRING
+    description: MT_Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-scenarion
+    name: m_scenarion
+    logicalType: integer
+    physicalType: BIGINT
+    description: ScenarioNb
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-type
+    name: m_type
+    logicalType: string
+    physicalType: STRING
+    description: Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-h-tagdata
+    name: m_h_tagdata
+    logicalType: string
+    physicalType: STRING
+    description: TAGDATA for SCF type UDF
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

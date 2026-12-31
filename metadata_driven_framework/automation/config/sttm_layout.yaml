@@ -1,0 +1,114 @@
+# STTM layout and generation rules for automation/notebooks/generate_contracts_from_sttm.
+#
+# Change this file, not the notebook, when the STTM layout changes a bit
+# (renamed columns, moved header row, new type spellings, new markers).
+# Header matching is case-insensitive and ignores spaces and punctuation.
+
+layout:
+  summarySheet: Table Summary
+  # Sheets that are neither the summary nor a table sheet.
+  ignoreSheets: [Instruction, Change Log]
+  changeLogSheet: Change Log
+
+  # Table Summary: one row per table.
+  summaryHeaderRow: 1
+  summaryColumns:
+    sourceTable: [Source Table Name]
+    description: [Description]
+    fileName: [File Name]
+    loadStrategy: [Target Load Strategy]
+    frequency: [Refresh Frequency]
+
+  # Table sheets: one row per target field. The first matching header row
+  # within the first headerSearchRows rows is used.
+  headerSearchRows: 10
+  # Several sheets repeat headers such as "Is Mandatory?" for target and source.
+  # Each column is looked up in its section (columns before / from sourceSectionStart).
+  sourceSectionStart: [File Name/Database Name]
+  tableColumns:
+    target:
+      seq: [Seq. No., Seq No, "#"]
+      catalog: [Target Catalog Name, Traget Catalog Name]
+      schema: [Target Schema Name, Traget Schema Name]
+      table: [Target Table Name, Traget Table Name]
+      field: [Target Field Name, Traget Field Name]
+      description: [Field description]
+      dataType: [Data Type]
+      size: [Data Size/Length]
+      defaultFlag: [Default Values Y/N]
+      mandatory: ["Is Mandatory?"]
+      logic: [Applied Logic/Comment]
+    source:
+      sourceField: [Source Field Name]
+      sourceComment: [Applied Logic / Comment]
+
+values:
+  # Target "Is Mandatory?" values meaning primary key.
+  primaryKeyMarkers: ["Y (PK)", PK]
+  # Target "Is Mandatory?" values meaning not nullable (non-key).
+  mandatoryMarkers: [Y, "Yes"]
+  # Applied Logic value marking a framework-populated column.
+  auditMarkers: [Audit Column]
+  # Applied Logic values that are a source date format.
+  dateFormats: [yyyyMMdd, yyyy-MM-dd, dd-MM-yyyy, dd/MM/yyyy, MM/dd/yyyy]
+  # Source comment pattern carrying the field delimiter.
+  delimiterPattern: "delimited by '(.+?)'"
+
+# STTM data type -> (physicalType, logicalType). {p},{s} come from Data Size/Length "(p,s)".
+typeMap:
+  string: {physicalType: STRING, logicalType: string}
+  varchar: {physicalType: STRING, logicalType: string}
+  char: {physicalType: STRING, logicalType: string}
+  int: {physicalType: INT, logicalType: integer}
+  integer: {physicalType: INT, logicalType: integer}
+  bigint: {physicalType: BIGINT, logicalType: integer}
+  long: {physicalType: BIGINT, logicalType: integer}
+  decimal: {physicalType: "DECIMAL({p},{s})", logicalType: number}
+  number: {physicalType: "DECIMAL({p},{s})", logicalType: number}
+  double: {physicalType: DOUBLE, logicalType: number}
+  date: {physicalType: DATE, logicalType: date}
+  timestamp: {physicalType: TIMESTAMP, logicalType: timestamp}
+  boolean: {physicalType: BOOLEAN, logicalType: boolean}
+
+# Rules applied to every generated contract.
+generation:
+  # Overrides the STTM target catalog/schema (STTM says markets.bronze_murex).
+  targetCatalog: mizuhopoc
+  targetSchema: bronze_murex
+  sourcePathTemplate: /Volumes/mizuhopoc/landing/source_files/{table}/
+  contractIdTemplate: murex-{table_kebab}-bronze-ingestion
+  contractNameTemplate: MUREX {TABLE} Bronze Ingestion Contract
+  contractVersion: 1.0.0
+  # Columns not in the file are NULL; primary keys must be present and not NULL.
+  nonKeyColumnsRequired: false
+  # Columns given a fixed value instead of being read from the file.
+  defaultValueColumns:
+    country_code: HK
+  # Audit column settings. reporting_date is parsed from the file name.
+  auditColumnSettings:
+    reporting_date:
+      fileNameDatePattern: '(\d{8})'
+      fileNameDateFormat: yyyyMMdd
+  # Load strategy -> writeMode / outputMode.
+  loadStrategyMap:
+    append: append
+    overwrite: overwrite
+  ingestion:
+    mode: autoloader
+    sourceFormat: csv
+    schemaEvolutionMode: rescue
+    triggerAvailableNow: true
+    readOptions:
+      header: "true"
+      inferSchema: "false"
+      encoding: UTF-8
+      quote: '"'
+      escape: "\\"
+    defaultDelimiter: "|"
+    autoloaderOptions:
+      cloudFiles.includeExistingFiles: "true"
+      cloudFiles.maxFilesPerTrigger: "100"
+      cloudFiles.validateOptions: "true"
+    # pathGlobFilter is built from the Table Summary file name, the date
+    # placeholder replaced by "*" (DBF_ACC_BAL_REP_ES1_yyyyMMdd.csv -> DBF_ACC_BAL_REP_ES1_*.csv).
+    fileNameDatePlaceholder: yyyyMMdd

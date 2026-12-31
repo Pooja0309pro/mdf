@@ -1,0 +1,136 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dbf_fx_cnt_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dbf-fx-cnt-rep-bronze-ingestion
+name: MUREX DBF_FX_CNT_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dbf-fx-cnt-rep-bronze-table
+  name: dbf_fx_cnt_rep
+  physicalName: dbf_fx_cnt_rep
+  logicalType: object
+  physicalType: table
+  description: Table storing FX contracts definition table_ The main key used for this table is M_ID in
+    order to identify the unique records_ For daily refresh date, it is expected that RDP when consuming
+    this file, will need to create a date field based on DBF_PS_DATE_REP_ M_ID & DBF_PS_DATE_REP will
+    be used together to identify a specific unique record on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dbf_fx_cnt_rep
+      version: '0.1'
+      sourceTable: DBF_FX_CNT_REP
+      fileNamePattern: DBF_FX_CNT_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dbf_fx_cnt_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DBF_FX_CNT_REP_ES1_*.csv
+  properties:
+  - id: m-display-label
+    name: m_display_label
+    logicalType: string
+    physicalType: STRING
+    description: Future display label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-id
+    name: m_id
+    logicalType: integer
+    physicalType: BIGINT
+    description: Unique Id for OTC Contracts
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-label
+    name: m_label
+    logicalType: string
+    physicalType: STRING
+    description: Currency pair/FX Futures label
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-opt-style
+    name: m_opt_style
+    logicalType: integer
+    physicalType: INT
+    description: Option type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-otc-cnt
+    name: m_otc_cnt
+    logicalType: string
+    physicalType: STRING
+    description: Underlying OTC contract
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-sp-sched0
+    name: m_sp_sched0
+    logicalType: string
+    physicalType: STRING
+    description: FX Future option value date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-strikeincr
+    name: m_strikeincr
+    logicalType: number
+    physicalType: DECIMAL(8,4)
+    description: Strike increment
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-subtype
+    name: m_subtype
+    logicalType: integer
+    physicalType: INT
+    description: Contract Sub Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

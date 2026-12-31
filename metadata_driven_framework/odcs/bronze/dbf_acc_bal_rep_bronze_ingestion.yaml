@@ -1,0 +1,187 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dbf_acc_bal_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dbf-acc-bal-rep-bronze-ingestion
+name: MUREX DBF_ACC_BAL_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dbf-acc-bal-rep-bronze-table
+  name: dbf_acc_bal_rep
+  physicalName: dbf_acc_bal_rep
+  logicalType: object
+  physicalType: table
+  description: Table storing account‑level accounting balances derived from accounting journal entries
+    generated in Murex_ It represents the aggregated balance position of accounts as of an accounting
+    date, and is primarily used for finance reconciliation, reporting, and audit_The main key used for
+    this table is M_EN_ACCOUNT in order to identify the unique transactions_ For transaction daily refresh
+    date, it is expected that RDP when consuming this file, will need to create a date field based on
+    DBF_PS_DATE_REP_ M_EN_ACCOUNT & DBF_PS_DATE_REP will be used together to identify a specific unique
+    trade record on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dbf_acc_bal_rep
+      version: '0.1'
+      sourceTable: DBF_ACC_BAL_REP
+      fileNamePattern: DBF_ACC_BAL_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dbf_acc_bal_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DBF_ACC_BAL_REP_ES1_*.csv
+  properties:
+  - id: m-en-account
+    name: m_en_account
+    logicalType: string
+    physicalType: STRING
+    description: Account Number
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-en-comment
+    name: m_en_comment
+    logicalType: string
+    physicalType: STRING
+    description: Entry comment
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-en-date
+    name: m_en_date
+    logicalType: date
+    physicalType: DATE
+    description: Entry date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-en-cur
+    name: m_en_cur
+    logicalType: string
+    physicalType: STRING
+    description: Entry Currency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-sys-date
+    name: m_sys_date
+    logicalType: date
+    physicalType: DATE
+    description: System Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-en-amtd
+    name: m_en_amtd
+    logicalType: number
+    physicalType: DECIMAL(19,3)
+    description: Debit amount
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-en-amtc
+    name: m_en_amtc
+    logicalType: number
+    physicalType: DECIMAL(19,3)
+    description: credit amount
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-rule-lb
+    name: m_rule_lb
+    logicalType: string
+    physicalType: STRING
+    description: Accounting - Rule label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-class
+    name: m_class
+    logicalType: string
+    physicalType: STRING
+    description: Accounting - Account Class
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mapping
+    name: m_mapping
+    logicalType: string
+    physicalType: STRING
+    description: Accounting - Account Mapping
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-label
+    name: m_label
+    logicalType: string
+    physicalType: STRING
+    description: Accounting - Account Label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-rule-nb
+    name: m_rule_nb
+    logicalType: integer
+    physicalType: BIGINT
+    description: Accounting - Rule reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-en-amtn
+    name: m_en_amtn
+    logicalType: number
+    physicalType: DECIMAL(19,3)
+    description: net amount
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-h-tagdata
+    name: m_h_tagdata
+    logicalType: string
+    physicalType: STRING
+    description: TAGDATA for accounting Journal balances
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-csns-acc
+    name: m_csns_acc
+    logicalType: string
+    physicalType: STRING
+    description: Consensus/Cash settlement account
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

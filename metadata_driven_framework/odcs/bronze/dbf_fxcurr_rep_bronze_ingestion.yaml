@@ -1,0 +1,125 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dbf_fxcurr_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dbf-fxcurr-rep-bronze-ingestion
+name: MUREX DBF_FXCURR_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dbf-fxcurr-rep-bronze-table
+  name: dbf_fxcurr_rep
+  physicalName: dbf_fxcurr_rep
+  logicalType: object
+  physicalType: table
+  description: Table stores static reference data for currencies used in Murex_ It acts as the authoritative
+    currency master for FX and non‑FX products and is used to standardize currency codes, labels, and
+    basic currency attributes across all transactional and reporting tables_ It stores one row per currency
+    and used mainly for trades, cashflows, Payments, Accounting, Valuation and Risk_The main key used
+    for this table is M_LABEL in order to identify the uniqueness of the table_For daily refresh date,
+    it is expected that RDP when consuming this file, will need to create a date field based on DBF_PS_DATE_REP_
+    M_LABEL & DBF_PS_DATE_REP will be used together to identify a specific unique trade record on the
+    chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dbf_fxcurr_rep
+      version: '0.1'
+      sourceTable: DBF_FXCURR_REP
+      fileNamePattern: DBF_FXCURR_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dbf_fxcurr_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DBF_FXCURR_REP_ES1_*.csv
+  properties:
+  - id: m-label
+    name: m_label
+    logicalType: string
+    physicalType: STRING
+    description: Currency Label
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-category
+    name: m_category
+    logicalType: integer
+    physicalType: BIGINT
+    description: Currency Category
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-full-name
+    name: m_full_name
+    logicalType: string
+    physicalType: STRING
+    description: Currency Full Name
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-iso-code
+    name: m_iso_code
+    logicalType: string
+    physicalType: STRING
+    description: ISO CODE
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-quotmode
+    name: m_quotmode
+    logicalType: string
+    physicalType: STRING
+    description: Quotation mode
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-h-tagdata
+    name: m_h_tagdata
+    logicalType: string
+    physicalType: STRING
+    description: TAGDATA for FX currency deal
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

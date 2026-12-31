@@ -1,0 +1,404 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dbf_sikey_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dbf-sikey-rep-bronze-ingestion
+name: MUREX DBF_SIKEY_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dbf-sikey-rep-bronze-table
+  name: dbf_sikey_rep
+  physicalName: dbf_sikey_rep
+  logicalType: object
+  physicalType: table
+  description: Table stores Settlement Instruction (SI) master key information in Murex_ It defines how
+    settlements must be executed (nostro/vostro, method, clearing, criteria), and is the authoritative
+    reference table used by payments and settlement flows_The main key used for this table is M_REF in
+    order to identify the unique transactions_ For daily refresh date, it is expected that RDP when consuming
+    this file, will need to create a date field based on DBF_PS_DATE_REP_ M_REF & DBF_PS_DATE_REP will
+    be used together to identify a specific unique trade record on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dbf_sikey_rep
+      version: '0.1'
+      sourceTable: DBF_SIKEY_REP
+      fileNamePattern: DBF_SIKEY_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dbf_sikey_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+        dateFormat: yyyyMMdd
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DBF_SIKEY_REP_ES1_*.csv
+  properties:
+  - id: m-ref
+    name: m_ref
+    logicalType: integer
+    physicalType: BIGINT
+    description: SI Ref
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-amend
+    name: m_amend
+    logicalType: integer
+    physicalType: INT
+    description: Amend Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-clearer
+    name: m_clearer
+    logicalType: string
+    physicalType: STRING
+    description: Clearer
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-clr-center
+    name: m_clr_center
+    logicalType: string
+    physicalType: STRING
+    description: Clearer Center
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-code
+    name: m_code
+    logicalType: string
+    physicalType: STRING
+    description: Code
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-crde
+    name: m_crde
+    logicalType: integer
+    physicalType: INT
+    description: credit debit
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-currency
+    name: m_currency
+    logicalType: string
+    physicalType: STRING
+    description: Currency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-end
+    name: m_end
+    logicalType: date
+    physicalType: DATE
+    description: End date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-entity
+    name: m_entity
+    logicalType: string
+    physicalType: STRING
+    description: Entity
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-flow-typo0
+    name: m_flow_typo0
+    logicalType: string
+    physicalType: STRING
+    description: FLOW_TYPO0
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-flow-typo1
+    name: m_flow_typo1
+    logicalType: string
+    physicalType: STRING
+    description: FLOW_TYPO1
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-flow-typo2
+    name: m_flow_typo2
+    logicalType: string
+    physicalType: STRING
+    description: FLOW_TYPO2
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-flow-typo3
+    name: m_flow_typo3
+    logicalType: string
+    physicalType: STRING
+    description: FLOW_TYPO3
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-flow-typo4
+    name: m_flow_typo4
+    logicalType: string
+    physicalType: STRING
+    description: FLOW_TYPO4
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-group
+    name: m_group
+    logicalType: integer
+    physicalType: BIGINT
+    description: Group
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-instrument
+    name: m_instrument
+    logicalType: string
+    physicalType: STRING
+    description: Instrument
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-ins-date
+    name: m_ins_date
+    logicalType: date
+    physicalType: DATE
+    description: Ins_Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-ins-time
+    name: m_ins_time
+    logicalType: string
+    physicalType: STRING
+    description: Ins_Time
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-label
+    name: m_label
+    logicalType: string
+    physicalType: STRING
+    description: Label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-legal-ent
+    name: m_legal_ent
+    logicalType: integer
+    physicalType: BIGINT
+    description: Legal_Entity
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-location
+    name: m_location
+    logicalType: integer
+    physicalType: BIGINT
+    description: Location
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-manuf-pay
+    name: m_manuf_pay
+    logicalType: integer
+    physicalType: INT
+    description: Manuf_Pay
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-market
+    name: m_market
+    logicalType: string
+    physicalType: STRING
+    description: Market
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mod-date
+    name: m_mod_date
+    logicalType: date
+    physicalType: DATE
+    description: Mod_Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mod-time
+    name: m_mod_time
+    logicalType: string
+    physicalType: STRING
+    description: Mod_Time
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-multiple
+    name: m_multiple
+    logicalType: integer
+    physicalType: INT
+    description: Multiple
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-nature
+    name: m_nature
+    logicalType: integer
+    physicalType: INT
+    description: Nature
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-next
+    name: m_next
+    logicalType: date
+    physicalType: DATE
+    description: Next Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-novo
+    name: m_novo
+    logicalType: integer
+    physicalType: INT
+    description: Nostro vostro
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-portfolio
+    name: m_portfolio
+    logicalType: string
+    physicalType: STRING
+    description: Portfolio
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-previous
+    name: m_previous
+    logicalType: integer
+    physicalType: BIGINT
+    description: Previous
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-proc-area
+    name: m_proc_area
+    logicalType: integer
+    physicalType: BIGINT
+    description: Proc_Area
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-proc-ent
+    name: m_proc_ent
+    logicalType: integer
+    physicalType: BIGINT
+    description: Proc_Entity
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-start
+    name: m_start
+    logicalType: date
+    physicalType: DATE
+    description: Start Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-status
+    name: m_status
+    logicalType: integer
+    physicalType: INT
+    description: Status
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-stl-method
+    name: m_stl_method
+    logicalType: string
+    physicalType: STRING
+    description: Stl_Method
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-strategy
+    name: m_strategy
+    logicalType: string
+    physicalType: STRING
+    description: Strategy
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-trd-sect
+    name: m_trd_sect
+    logicalType: integer
+    physicalType: BIGINT
+    description: Trd_Sect
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-trn-family
+    name: m_trn_family
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Family
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-trn-group
+    name: m_trn_group
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Group
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-trn-type
+    name: m_trn_type
+    logicalType: string
+    physicalType: STRING
+    description: Trn_Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-type
+    name: m_type
+    logicalType: integer
+    physicalType: INT
+    description: Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-typology
+    name: m_typology
+    logicalType: integer
+    physicalType: BIGINT
+    description: Typology
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-user
+    name: m_user
+    logicalType: string
+    physicalType: STRING
+    description: User
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-val-status
+    name: m_val_status
+    logicalType: string
+    physicalType: STRING
+    description: Val_Status
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-h-tagdata
+    name: m_h_tagdata
+    logicalType: string
+    physicalType: STRING
+    description: TAGDATA for Settlement Instructions
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

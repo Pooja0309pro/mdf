@@ -1,0 +1,114 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dbf_mx_user_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dbf-mx-user-rep-bronze-ingestion
+name: MUREX DBF_MX_USER_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dbf-mx-user-rep-bronze-table
+  name: dbf_mx_user_rep
+  physicalName: dbf_mx_user_rep
+  logicalType: object
+  physicalType: table
+  description: Table storing User definition Information_ The main key used for this table is M_REFERENCE
+    in order to identify the unique records_ For daily refresh date, it is expected that RDP when consuming
+    this file, will need to create a date field based on DBF_PS_DATE_REP_ M_REFERENCE & DBF_PS_DATE_REP
+    will be used together to identify a specific unique record on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dbf_mx_user_rep
+      version: '0.1'
+      sourceTable: DBF_MX_USER_REP
+      fileNamePattern: DBF_MX_USER_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dbf_mx_user_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DBF_MX_USER_REP_ES1_*.csv
+  properties:
+  - id: m-code
+    name: m_code
+    logicalType: string
+    physicalType: STRING
+    description: User code
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-deleted
+    name: m_deleted
+    logicalType: integer
+    physicalType: INT
+    description: Deleted
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-desc
+    name: m_desc
+    logicalType: string
+    physicalType: STRING
+    description: User description
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-label
+    name: m_label
+    logicalType: string
+    physicalType: STRING
+    description: User label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-reference
+    name: m_reference
+    logicalType: integer
+    physicalType: BIGINT
+    description: User Reference
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

@@ -1,0 +1,371 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dbf_securities_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dbf-securities-rep-bronze-ingestion
+name: MUREX DBF_SECURITIES_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dbf-securities-rep-bronze-table
+  name: dbf_securities_rep
+  physicalName: dbf_securities_rep
+  logicalType: object
+  physicalType: table
+  description: Table stores static master data for securities/instruments in Murex_ It acts as the central
+    reference for bonds, equity‑like instruments and securities_ This table enriches trades, valuation,
+    and collateral reporting with instrument details_ It stores one row per security/Instrument_The main
+    key used for this table is M_SE_LABEL and M_REFERENCE in order to identify the unique transactions_
+    For transaction daily refresh date, it is expected that RDP when consuming this file, will need to
+    create a date field based on DBF_PS_DATE_REP_ M_SE_LABEL, M_REFERENCE & DBF_PS_DATE_REP will be used
+    together to identify a specific unique trade record on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dbf_securities_rep
+      version: '0.1'
+      sourceTable: DBF_SECURITIES_REP
+      fileNamePattern: DBF_SECURITIES_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dbf_securities_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+        dateFormat: yyyyMMdd
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DBF_SECURITIES_REP_ES1_*.csv
+  properties:
+  - id: m-se-label
+    name: m_se_label
+    logicalType: string
+    physicalType: STRING
+    description: Security Label
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-se-d-label
+    name: m_se_d_label
+    logicalType: string
+    physicalType: STRING
+    description: Security Display label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-reference
+    name: m_reference
+    logicalType: integer
+    physicalType: BIGINT
+    description: Security reference
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-se-cate
+    name: m_se_cate
+    logicalType: string
+    physicalType: STRING
+    description: Security Category
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-country
+    name: m_se_country
+    logicalType: integer
+    physicalType: BIGINT
+    description: Security Country
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-coup
+    name: m_se_coup
+    logicalType: number
+    physicalType: DECIMAL(15,10)
+    description: Security Coupon
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-de
+    name: m_se_de
+    logicalType: string
+    physicalType: STRING
+    description: security deleted
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-ded
+    name: m_se_ded
+    logicalType: date
+    physicalType: DATE
+    description: Logical Deletion Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-f-name
+    name: m_se_f_name
+    logicalType: string
+    physicalType: STRING
+    description: Security full Name
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-gen
+    name: m_se_gen
+    logicalType: integer
+    physicalType: INT
+    description: Security Generator
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-group
+    name: m_se_group
+    logicalType: string
+    physicalType: STRING
+    description: Security Group
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-guar
+    name: m_se_guar
+    logicalType: string
+    physicalType: STRING
+    description: Security Guarantor
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-issd
+    name: m_se_issd
+    logicalType: date
+    physicalType: DATE
+    description: Security Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-i-code
+    name: m_se_i_code
+    logicalType: string
+    physicalType: STRING
+    description: Security Code
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-mat
+    name: m_se_mat
+    logicalType: date
+    physicalType: DATE
+    description: Security Maturity
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-nom
+    name: m_se_nom
+    logicalType: number
+    physicalType: DECIMAL(18,4)
+    description: Security Nominal
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-sector
+    name: m_se_sector
+    logicalType: integer
+    physicalType: BIGINT
+    description: Security Sector
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-sen
+    name: m_se_sen
+    logicalType: integer
+    physicalType: BIGINT
+    description: Security Seniority
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-type
+    name: m_se_type
+    logicalType: string
+    physicalType: STRING
+    description: Security Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-code
+    name: m_se_code
+    logicalType: string
+    physicalType: STRING
+    description: ISIN
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-market
+    name: m_se_market
+    logicalType: string
+    physicalType: STRING
+    description: Security Market
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-h-tagdata
+    name: m_h_tagdata
+    logicalType: string
+    physicalType: STRING
+    description: TAGDATA for securities definition
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-bd-i-price
+    name: m_bd_i_price
+    logicalType: number
+    physicalType: DECIMAL(11,4)
+    description: Issue Price
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-bd-r-nom
+    name: m_bd_r_nom
+    logicalType: number
+    physicalType: DECIMAL(17,4)
+    description: Reference Nominal
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-market-sector
+    name: m_market_sector
+    logicalType: string
+    physicalType: STRING
+    description: Market Sector
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-niss
+    name: m_se_niss
+    logicalType: integer
+    physicalType: BIGINT
+    description: Number of Securities Outstanding
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-com0
+    name: m_se_com0
+    logicalType: string
+    physicalType: STRING
+    description: Comment0
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-com1
+    name: m_se_com1
+    logicalType: string
+    physicalType: STRING
+    description: Comment1
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-com2
+    name: m_se_com2
+    logicalType: string
+    physicalType: STRING
+    description: Comment2
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-cur
+    name: m_se_cur
+    logicalType: string
+    physicalType: STRING
+    description: Currency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-firstsd
+    name: m_se_firstsd
+    logicalType: date
+    physicalType: DATE
+    description: First Settlement Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-isin
+    name: m_se_isin
+    logicalType: string
+    physicalType: STRING
+    description: Security ISIN
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-mquo
+    name: m_se_mquo
+    logicalType: integer
+    physicalType: INT
+    description: Quotation Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-se-sec-ls0
+    name: m_se_sec_ls0
+    logicalType: number
+    physicalType: DECIMAL(16,4)
+    description: Lot Size
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-fu-period
+    name: m_fu_period
+    logicalType: string
+    physicalType: STRING
+    description: Shifter for rate length
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-fu-tick
+    name: m_fu_tick
+    logicalType: number
+    physicalType: DECIMAL(12,6)
+    description: Tick Size
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-bond-type
+    name: m_bond_type
+    logicalType: string
+    physicalType: STRING
+    description: Bond Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-subtype
+    name: m_subtype
+    logicalType: string
+    physicalType: STRING
+    description: Sub Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: sppi
+    name: sppi
+    logicalType: string
+    physicalType: STRING
+    description: Solely Payment of Principal or Interest
+    sourceColumnRequired: false
+    nullable: true
+  - id: temp-isin
+    name: temp_isin
+    logicalType: string
+    physicalType: STRING
+    description: Temporary ISIN used during CD issuance
+    sourceColumnRequired: false
+    nullable: true
+  - id: bond-type
+    name: bond_type
+    logicalType: string
+    physicalType: STRING
+    description: Bond Type
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

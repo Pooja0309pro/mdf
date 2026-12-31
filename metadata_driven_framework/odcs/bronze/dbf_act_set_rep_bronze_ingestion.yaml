@@ -1,0 +1,100 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dbf_act_set_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dbf-act-set-rep-bronze-ingestion
+name: MUREX DBF_ACT_SET_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dbf-act-set-rep-bronze-table
+  name: dbf_act_set_rep
+  physicalName: dbf_act_set_rep
+  logicalType: object
+  physicalType: table
+  description: Table storing datamart object related Information_ The main key used for this table is
+    M_REF in order to identify the unique records_ For daily refresh date, it is expected that RDP when
+    consuming this file, will need to create a date field based on DBF_PS_DATE_REP_ M_REF & DBF_PS_DATE_REP
+    will be used together to identify a specific unique record on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dbf_act_set_rep
+      version: '0.1'
+      sourceTable: DBF_ACT_SET_REP
+      fileNamePattern: DBF_ACT_SET_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dbf_act_set_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DBF_ACT_SET_REP_ES1_*.csv
+  properties:
+  - id: m-desc
+    name: m_desc
+    logicalType: string
+    physicalType: STRING
+    description: Description
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-label
+    name: m_label
+    logicalType: string
+    physicalType: STRING
+    description: Batch Label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-ref
+    name: m_ref
+    logicalType: integer
+    physicalType: BIGINT
+    description: Reference
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

@@ -1,0 +1,819 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dbf_cntrp_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dbf-cntrp-rep-bronze-ingestion
+name: MUREX DBF_CNTRP_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dbf-cntrp-rep-bronze-table
+  name: dbf_cntrp_rep
+  physicalName: dbf_cntrp_rep
+  logicalType: object
+  physicalType: table
+  description: Table storing static master data for counterparties used across all Murex transactions_
+    It is a reference (lookup) table, not transactional, and is consumed by Trades, Payments, Accounting,
+    Risk, and Reporting_ It stores user defined fields created for business specific requirements in the
+    murex system_The main key used for this table is M_LBL in order to identify the unique transactions_
+    For transaction daily refresh date, it is expected that RDP when consuming this file, will need to
+    create a date field based on DBF_PS_DATE_REP_ M_LBL & DBF_PS_DATE_REP will be used together to identify
+    a specific unique trade record on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dbf_cntrp_rep
+      version: '0.1'
+      sourceTable: DBF_CNTRP_REP
+      fileNamePattern: DBF_CNTRP_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dbf_cntrp_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+        dateFormat: yyyyMMdd
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DBF_CNTRP_REP_ES1_*.csv
+  properties:
+  - id: m-dsp-label
+    name: m_dsp_label
+    logicalType: string
+    physicalType: STRING
+    description: counterparty display label
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-label
+    name: m_label
+    logicalType: string
+    physicalType: STRING
+    description: counterparty  label
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-address0
+    name: m_address0
+    logicalType: string
+    physicalType: STRING
+    description: address 0
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-address1
+    name: m_address1
+    logicalType: string
+    physicalType: STRING
+    description: address 1
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-address2
+    name: m_address2
+    logicalType: string
+    physicalType: STRING
+    description: address 2
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-address3
+    name: m_address3
+    logicalType: string
+    physicalType: STRING
+    description: address 3
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-agent
+    name: m_agent
+    logicalType: integer
+    physicalType: INT
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-amd-date
+    name: m_amd_date
+    logicalType: date
+    physicalType: DATE
+    description: Amend date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-amd-time
+    name: m_amd_time
+    logicalType: string
+    physicalType: STRING
+    description: Amend time
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-bank
+    name: m_bank
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-branch
+    name: m_branch
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-broker
+    name: m_broker
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-city
+    name: m_city
+    logicalType: string
+    physicalType: STRING
+    description: city
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-clearer
+    name: m_clearer
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-client
+    name: m_client
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-code
+    name: m_code
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-corporate
+    name: m_corporate
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-country
+    name: m_country
+    logicalType: integer
+    physicalType: BIGINT
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cptype
+    name: m_cptype
+    logicalType: integer
+    physicalType: INT
+    description: counterparty  type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-custodian
+    name: m_custodian
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-customer
+    name: m_customer
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-email
+    name: m_email
+    logicalType: string
+    physicalType: STRING
+    description: counterparty  email
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-entity
+    name: m_entity
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-fax
+    name: m_fax
+    logicalType: string
+    physicalType: STRING
+    description: counterparty  fax
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-fund
+    name: m_fund
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-garantor
+    name: m_garantor
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-hedge-fund
+    name: m_hedge_fund
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-id
+    name: m_id
+    logicalType: integer
+    physicalType: BIGINT
+    description: counterparty  ID
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-int-party
+    name: m_int_party
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-issuer
+    name: m_issuer
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-iss-cat
+    name: m_iss_cat
+    logicalType: string
+    physicalType: STRING
+    description: Issuer category
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-leg-ent
+    name: m_leg_ent
+    logicalType: string
+    physicalType: STRING
+    description: Legal entity of counerparty
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-name
+    name: m_name
+    logicalType: string
+    physicalType: STRING
+    description: counterparty  Name
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-parent
+    name: m_parent
+    logicalType: string
+    physicalType: STRING
+    description: Parent
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-pay-net
+    name: m_pay_net
+    logicalType: integer
+    physicalType: INT
+    description: Pay netting
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-postcode
+    name: m_postcode
+    logicalType: string
+    physicalType: STRING
+    description: Postcode
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-sector
+    name: m_sector
+    logicalType: integer
+    physicalType: BIGINT
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-sft
+    name: m_sft
+    logicalType: string
+    physicalType: STRING
+    description: swift code
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-status
+    name: m_status
+    logicalType: integer
+    physicalType: INT
+    description: counterparty status
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-subsidiary
+    name: m_subsidiary
+    logicalType: string
+    physicalType: STRING
+    description: counterparty classification
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tel
+    name: m_tel
+    logicalType: string
+    physicalType: STRING
+    description: Tel
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-tlx
+    name: m_tlx
+    logicalType: string
+    physicalType: STRING
+    description: Tlx
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-h-tagdata
+    name: m_h_tagdata
+    logicalType: string
+    physicalType: STRING
+    description: TAGDATA
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-confirm
+    name: m_confirm
+    logicalType: integer
+    physicalType: INT
+    description: Confirmation
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-comment0
+    name: m_comment0
+    logicalType: string
+    physicalType: STRING
+    description: Comment0
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-comment1
+    name: m_comment1
+    logicalType: string
+    physicalType: STRING
+    description: Comment1
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-comment2
+    name: m_comment2
+    logicalType: string
+    physicalType: STRING
+    description: Comment2
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-comment3
+    name: m_comment3
+    logicalType: string
+    physicalType: STRING
+    description: Comment3
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-comment4
+    name: m_comment4
+    logicalType: string
+    physicalType: STRING
+    description: Comment4
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-comment5
+    name: m_comment5
+    logicalType: string
+    physicalType: STRING
+    description: Comment5
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-revision
+    name: m_revision
+    logicalType: integer
+    physicalType: INT
+    description: Revision
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-parent-cpy
+    name: m_parent_cpy
+    logicalType: string
+    physicalType: STRING
+    description: Parent Counterparty
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-lei
+    name: m_lei
+    logicalType: string
+    physicalType: STRING
+    description: Legal Entity Identifier
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-version
+    name: m_version
+    logicalType: integer
+    physicalType: BIGINT
+    description: Version
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-col-agr
+    name: m_col_agr
+    logicalType: integer
+    physicalType: INT
+    description: Collateral Agreement
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-group
+    name: m_group
+    logicalType: string
+    physicalType: STRING
+    description: Group
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-gcif
+    name: m_gcif
+    logicalType: string
+    physicalType: STRING
+    description: GCIF
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-f83j
+    name: m_f83j
+    logicalType: string
+    physicalType: STRING
+    description: SWIFT Field 83J value for 3rd party SWIFT messages
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-ctp-type
+    name: m_ctp_type
+    logicalType: string
+    physicalType: STRING
+    description: Counterparty type specific for Mizuho_
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-br-label
+    name: m_br_label
+    logicalType: string
+    physicalType: STRING
+    description: Indicate the branch name if the counterpart is a Mizuho entity in the world
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cust-cat
+    name: m_cust_cat
+    logicalType: string
+    physicalType: STRING
+    description: Customer category
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-kyb-check
+    name: m_kyb_check
+    logicalType: string
+    physicalType: STRING
+    description: To indicate if counterparty went through KYB
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-fac-exp-dte
+    name: m_fac_exp_dte
+    logicalType: date
+    physicalType: DATE
+    description: Facility Expiry Date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-dd-cust
+    name: m_dd_cust
+    logicalType: string
+    physicalType: STRING
+    description: Direct Dealing customer
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-ds-cust
+    name: m_ds_cust
+    logicalType: string
+    physicalType: STRING
+    description: Direct Settlement Customer
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mt362
+    name: m_mt362
+    logicalType: string
+    physicalType: STRING
+    description: Checkbox to identify if MT362 should be sent when fixing event happens for counterparty_
+      This is a tickbox
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-3rd-bic
+    name: m_3rd_bic
+    logicalType: string
+    physicalType: STRING
+    description: 3rd Party BIC code provided by matching platform
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-3rd-bic-paper
+    name: m_3rd_bic_paper
+    logicalType: string
+    physicalType: STRING
+    description: Counterparty using 3rd Party BIC code provided by matching platform by request to generate
+      PAPER trade notification_ This is a tickbox
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-uti-party
+    name: m_uti_party
+    logicalType: string
+    physicalType: STRING
+    description: UTI-Generating Party
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mt305
+    name: m_mt305
+    logicalType: string
+    physicalType: STRING
+    description: Checkbox to identify if MT305 for counterparty_ This is a tickbox
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-mt36x
+    name: m_mt36x
+    logicalType: string
+    physicalType: STRING
+    description: Checkbox to identify if MT360/361 for counterparty_ This is a tickbox
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-p-netting
+    name: m_p_netting
+    logicalType: string
+    physicalType: STRING
+    description: Indicates if counterparty agrees to post-netting for payments_ This is a tickbox
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cls-hk
+    name: m_cls_hk
+    logicalType: string
+    physicalType: STRING
+    description: Indicates if counterparty is eligible for CLS HK_ This is a tickbox
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-cls-kr
+    name: m_cls_kr
+    logicalType: string
+    physicalType: STRING
+    description: Indicates if counterparty is eligible for CLS KR_ This is a tickbox
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-casa-ad
+    name: m_casa_ad
+    logicalType: string
+    physicalType: STRING
+    description: Indicates if CASA advice should be sent to counterparty_ This is a tickbox
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-dm-type
+    name: m_dm_type
+    logicalType: string
+    physicalType: STRING
+    description: "Dealing/Marketing Counterparty Type\no\tData migration of counterparty should map this\
+      \ UDF to be the correct type\no\tWhen new counterparties are created in Murex after go-live, users\
+      \ should manually set this UDF field"
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-offshore
+    name: m_offshore
+    logicalType: string
+    physicalType: STRING
+    description: For WHT purposes, the onshore/offshore information for Thailand counterparties will be
+      stored as a counterparty UDF_This is a tickbox
+    sourceColumnRequired: false
+    nullable: true
+  - id: mgeb-flag-mt999
+    name: mgeb flag (mt999)
+    logicalType: string
+    physicalType: STRING
+    description: Indicator required to identify MGEB Customers
+    sourceColumnRequired: false
+    nullable: true
+  - id: ccif-no
+    name: ccif no_
+    logicalType: integer
+    physicalType: INT
+    description: CCIF number
+    sourceColumnRequired: false
+    nullable: true
+  - id: gcif-no
+    name: gcif no_
+    logicalType: integer
+    physicalType: INT
+    description: GCIF number
+    sourceColumnRequired: false
+    nullable: true
+  - id: customer-name-local-language-gcif
+    name: customer name (local language) (gcif)
+    logicalType: string
+    physicalType: STRING
+    description: Official name (in local language) of a corporation registered with the appropriate state
+      and local authorities_
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-of-incorporation
+    name: country of incorporation
+    logicalType: string
+    physicalType: STRING
+    description: Country of which company was legally formed and registered_
+    sourceColumnRequired: false
+    nullable: true
+  - id: risk-country
+    name: risk country
+    logicalType: string
+    physicalType: STRING
+    description: Actual location represents the true nationality of the corporate customer (on a non-consolidated
+      basis) based on management and business activity_
+    sourceColumnRequired: false
+    nullable: true
+  - id: actual-nationality
+    name: actual nationality
+    logicalType: string
+    physicalType: STRING
+    description: Nationality indicating the company's country of origin_
+    sourceColumnRequired: false
+    nullable: true
+  - id: japanese-non-japanese-entity
+    name: japanese / non-japanese entity
+    logicalType: string
+    physicalType: STRING
+    description: Classification of Japanese or non-Japanese corporation_
+    sourceColumnRequired: false
+    nullable: true
+  - id: resident-type
+    name: resident type
+    logicalType: string
+    physicalType: STRING
+    description: 'Type of resident_
+
+      - Resident
+
+      - Non-Resident'
+    sourceColumnRequired: false
+    nullable: true
+  - id: type-of-business
+    name: type of business
+    logicalType: string
+    physicalType: STRING
+    description: Business industry of the company_
+    sourceColumnRequired: false
+    nullable: true
+  - id: business-registration-number
+    name: business registration number
+    logicalType: string
+    physicalType: STRING
+    description: 'Also known as business entity number or company registration number, is an unique identifier
+      assigned to a business entity when it is registered with the relevant government authority_ (For
+      example: UEN)'
+    sourceColumnRequired: false
+    nullable: true
+  - id: expiry-date-of-business-registration-license
+    name: expiry date of business registration license
+    logicalType: date
+    physicalType: DATE
+    description: To maintain and control the validity of cust license
+    sourceColumnRequired: false
+    nullable: true
+  - id: customer-master-closing-date
+    name: customer master closing date
+    logicalType: date
+    physicalType: DATE
+    description: To specify the timing of master closing
+    sourceColumnRequired: false
+    nullable: true
+  - id: parent-nationality
+    name: parent nationality
+    logicalType: string
+    physicalType: STRING
+    description: Parent Company's Home Country
+    sourceColumnRequired: false
+    nullable: true
+  - id: parent-cust-cd-1
+    name: parent cust cd 1
+    logicalType: string
+    physicalType: STRING
+    description: Parent Company's Customer Code in Japan_
+    sourceColumnRequired: false
+    nullable: true
+  - id: parent-cust-cd-2
+    name: parent cust cd 2
+    logicalType: string
+    physicalType: STRING
+    description: Parent Company's Customer Code in Japan_
+    sourceColumnRequired: false
+    nullable: true
+  - id: next-renewal-of-lei
+    name: next renewal of lei
+    logicalType: date
+    physicalType: DATE
+    description: Next renewal date for LEI (Expiry date of LEI)
+    sourceColumnRequired: false
+    nullable: true
+  - id: tax-id
+    name: tax id
+    logicalType: string
+    physicalType: STRING
+    description: Tax ID of the Customer
+    sourceColumnRequired: false
+    nullable: true
+  - id: customer-abbreviation
+    name: customer abbreviation
+    logicalType: string
+    physicalType: STRING
+    description: Abbreviated name of the customer used for transaction processing_
+    sourceColumnRequired: false
+    nullable: true
+  - id: 10-digit-h-o-account-number
+    name: 10 digit h_o_ account number
+    logicalType: integer
+    physicalType: BIGINT
+    description: 'Head office account number of Buyer/Obligor_
+
+      *Product-Specific information applicable only for IDF/SPG/SCF'
+    sourceColumnRequired: false
+    nullable: true
+  - id: corporate-detail-code
+    name: corporate detail code
+    logicalType: integer
+    physicalType: INT
+    description: Sub-division code of the Corporation Type_
+    sourceColumnRequired: false
+    nullable: true
+  - id: branch-no
+    name: branch no_
+    logicalType: integer
+    physicalType: INT
+    description: Branch ID
+    sourceColumnRequired: false
+    nullable: true
+  - id: local-industry-code
+    name: local industry code
+    logicalType: string
+    physicalType: STRING
+    description: (refer to Gbase Code Book)
+    sourceColumnRequired: false
+    nullable: true
+  - id: profit-center-1
+    name: profit center 1
+    logicalType: string
+    physicalType: STRING
+    description: Profit center of Person-in-Charge_
+    sourceColumnRequired: false
+    nullable: true
+  - id: profit-center-2
+    name: profit center 2
+    logicalType: string
+    physicalType: STRING
+    description: Profit center of Person-in-Charge_
+    sourceColumnRequired: false
+    nullable: true
+  - id: profit-center-3
+    name: profit center 3
+    logicalType: string
+    physicalType: STRING
+    description: Profit center of Person-in-Charge_
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

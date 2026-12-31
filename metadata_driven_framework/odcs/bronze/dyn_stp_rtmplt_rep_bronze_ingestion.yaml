@@ -1,0 +1,138 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dyn_stp_rtmplt_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dyn-stp-rtmplt-rep-bronze-ingestion
+name: MUREX DYN_STP_RTMPLT_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dyn-stp-rtmplt-rep-bronze-table
+  name: dyn_stp_rtmplt_rep
+  physicalName: dyn_stp_rtmplt_rep
+  logicalType: object
+  physicalType: table
+  description: Table stores straight through Processing rights template which defines which actions are
+    allowed by which group/role and for which contract/trade including validation status(Initial, Validated,
+    Rejected, etc)_These templates are used by the Murex workflow engine to control who can validate,
+    amend, cancel, overwrite fields, or progress a trade_The main key used for this table is M_ACTION
+    in order to identify the unique transactions_ For daily refresh date, it is expected that RDP when
+    consuming this file, will need to create a date field based on DBF_PS_DATE_REP_ M_ACTION & DBF_PS_DATE_REP
+    will be used together to identify a specific unique trade record on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dyn_stp_rtmplt_rep
+      version: '0.1'
+      sourceTable: DYN_STP_RTMPLT_REP
+      fileNamePattern: DYN_STP_RTMPLT_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dyn_stp_rtmplt_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DYN_STP_RTMPLT_REP_ES1_*.csv
+  properties:
+  - id: m-action
+    name: m_action
+    logicalType: string
+    physicalType: STRING
+    description: (STP Right)_Action
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-botype
+    name: m_botype
+    logicalType: string
+    physicalType: STRING
+    description: (STP Right)_BoType
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-globaltem
+    name: m_globaltem
+    logicalType: string
+    physicalType: STRING
+    description: (STP Right)_GlobalTemplate
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-sourcemod
+    name: m_sourcemod
+    logicalType: string
+    physicalType: STRING
+    description: (STP Right)_SourceModule
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-status
+    name: m_status
+    logicalType: string
+    physicalType: STRING
+    description: (STP Right)_Status
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-typology
+    name: m_typology
+    logicalType: string
+    physicalType: STRING
+    description: (STP Right)_Typology
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-view
+    name: m_view
+    logicalType: string
+    physicalType: STRING
+    description: (STP Right)_View
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-h-tagdata
+    name: m_h_tagdata
+    logicalType: string
+    physicalType: STRING
+    description: TAGDATA for STP rights template
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true

@@ -1,0 +1,365 @@
+# Generated from STTM Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx (version 0.1, sheet dyn_trn_xg_rep)
+# by automation/notebooks/generate_contracts_from_sttm. Edit the STTM or
+# automation/config/sttm_layout.yaml and regenerate instead of editing this file.
+apiVersion: v3.1.0
+kind: DataContract
+id: murex-dyn-trn-xg-rep-bronze-ingestion
+name: MUREX DYN_TRN_XG_REP Bronze Ingestion Contract
+version: 1.0.0
+status: active
+schema:
+- id: dyn-trn-xg-rep-bronze-table
+  name: dyn_trn_xg_rep
+  physicalName: dyn_trn_xg_rep
+  logicalType: object
+  physicalType: table
+  description: Table storing fixing (rate‑reset) event details for transactions that reference floating
+    indices or rates_ It represents when and how a floating rate is fixed, and is essential for IRD, FX
+    derivatives (e_g_ NDFs), and structured products_ A single trade can generate multiple fixing rows
+    like for IRS with periodic resets, NDFs with scheduled fixings_ The main key used for this table is
+    M_NB & M_TP_PFOLIO in order to identify the unique transactions_ For transaction daily refresh date,
+    it is expected that RDP when consuming this file, will need to create a date field based on DBF_PS_DATE_REP_
+    M_NB, M_TP_PFOLIO & DBF_PS_DATE_REP will be used together to identify a specific unique trade record
+    on the chosen daily snapshot_
+  customProperties:
+  - property: catalog
+    value: mizuhopoc
+  - property: schema
+    value: bronze_murex
+  - property: writeMode
+    value: append
+  - property: refreshFrequency
+    value: Daily
+  - property: sttmSource
+    value:
+      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
+      sheet: dyn_trn_xg_rep
+      version: '0.1'
+      sourceTable: DYN_TRN_XG_REP
+      fileNamePattern: DYN_TRN_XG_REP_ES1_yyyyMMdd.csv
+  - property: ingestion
+    value:
+      mode: autoloader
+      sourcePath: /Volumes/mizuhopoc/landing/source_files/dyn_trn_xg_rep/
+      sourceFormat: csv
+      schemaEvolutionMode: rescue
+      outputMode: append
+      triggerAvailableNow: true
+      readOptions:
+        header: 'true'
+        inferSchema: 'false'
+        encoding: UTF-8
+        quote: '"'
+        escape: \
+        delimiter: '|'
+        dateFormat: yyyyMMdd
+      autoloaderOptions:
+        cloudFiles.includeExistingFiles: 'true'
+        cloudFiles.maxFilesPerTrigger: '100'
+        cloudFiles.validateOptions: 'true'
+        pathGlobFilter: DYN_TRN_XG_REP_ES1_*.csv
+  properties:
+  - id: m-nb
+    name: m_nb
+    logicalType: integer
+    physicalType: BIGINT
+    description: Trn# (Internal)
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-tp-pfolio
+    name: m_tp_pfolio
+    logicalType: integer
+    physicalType: BIGINT
+    description: Portfolio
+    sourceColumnRequired: true
+    nullable: false
+    primaryKey: true
+  - id: m-m-tp-buy
+    name: m_m_tp_buy
+    logicalType: integer
+    physicalType: INT
+    description: BUY/SELL
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-phase
+    name: m_xg_phase
+    logicalType: integer
+    physicalType: INT
+    description: Phase
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-leg
+    name: m_xg_leg
+    logicalType: integer
+    physicalType: INT
+    description: Leg
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-legpr
+    name: m_xg_legpr
+    logicalType: string
+    physicalType: STRING
+    description: Leg Pay (P)/Receive (R)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-legfx
+    name: m_xg_legfx
+    logicalType: string
+    physicalType: STRING
+    description: Leg Fixed (Y)/ Floating(N)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-index
+    name: m_xg_index
+    logicalType: string
+    physicalType: STRING
+    description: Floating index
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-start
+    name: m_xg_start
+    logicalType: date
+    physicalType: DATE
+    description: Period start date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-end
+    name: m_xg_end
+    logicalType: date
+    physicalType: DATE
+    description: Period end date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixing
+    name: m_xg_fixing
+    logicalType: date
+    physicalType: DATE
+    description: Period fixing date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-paymnt
+    name: m_xg_paymnt
+    logicalType: date
+    physicalType: DATE
+    description: Period payment date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixed
+    name: m_xg_fixed
+    logicalType: string
+    physicalType: STRING
+    description: 'Flag: Already fixed (Y/N)'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixrt1
+    name: m_xg_fixrt1
+    logicalType: number
+    physicalType: DECIMAL(22,9)
+    description: Fixed rate1 (Flag Y)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixrt2
+    name: m_xg_fixrt2
+    logicalType: number
+    physicalType: DECIMAL(22,9)
+    description: Fixed rate2 (Flag Y)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixmrg
+    name: m_xg_fixmrg
+    logicalType: number
+    physicalType: DECIMAL(10,5)
+    description: Period Margin
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixmod
+    name: m_xg_fixmod
+    logicalType: number
+    physicalType: DECIMAL(20,8)
+    description: Modified Fixed rate
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixconv
+    name: m_xg_fixconv
+    logicalType: string
+    physicalType: STRING
+    description: Fixing convention
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixamt
+    name: m_xg_fixamt
+    logicalType: number
+    physicalType: DECIMAL(16,2)
+    description: Fixed amount(Flag Y)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixamtc
+    name: m_xg_fixamtc
+    logicalType: string
+    physicalType: STRING
+    description: Fixed amount Currency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-nominal
+    name: m_xg_nominal
+    logicalType: number
+    physicalType: DECIMAL(19,2)
+    description: Nominal amount
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-nomcur
+    name: m_xg_nomcur
+    logicalType: string
+    physicalType: STRING
+    description: Nominal currency
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-payflag
+    name: m_xg_payflag
+    logicalType: string
+    physicalType: STRING
+    description: 'Flag: Fixing payment (N/Y)'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixsum
+    name: m_xg_fixsum
+    logicalType: string
+    physicalType: STRING
+    description: 'Flag: Fixed at summary level'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-valsts
+    name: m_xg_valsts
+    logicalType: string
+    physicalType: STRING
+    description: 'Flag: Validated (Y/N)'
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-phasesd
+    name: m_xg_phasesd
+    logicalType: date
+    physicalType: DATE
+    description: Phase start date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-phaseed
+    name: m_xg_phaseed
+    logicalType: date
+    physicalType: DATE
+    description: Phase end date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixtype
+    name: m_xg_fixtype
+    logicalType: string
+    physicalType: STRING
+    description: Fixing type
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-custo1
+    name: m_xg_custo1
+    logicalType: string
+    physicalType: STRING
+    description: Fixing  customized1 (Y/N)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-custo2
+    name: m_xg_custo2
+    logicalType: string
+    physicalType: STRING
+    description: Fixing  customized2 (Y/N)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-qtunit
+    name: m_xg_qtunit
+    logicalType: string
+    physicalType: STRING
+    description: Quotation unit
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-ndxser
+    name: m_xg_ndxser
+    logicalType: string
+    physicalType: STRING
+    description: Floating index serie
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-ndxfxg
+    name: m_xg_ndxfxg
+    logicalType: number
+    physicalType: DECIMAL(16,5)
+    description: Floating index fixing
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-efffix
+    name: m_xg_efffix
+    logicalType: date
+    physicalType: DATE
+    description: Effective fixing date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixvdt
+    name: m_xg_fixvdt
+    logicalType: date
+    physicalType: DATE
+    description: Period fixing value date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-undfix
+    name: m_xg_undfix
+    logicalType: date
+    physicalType: DATE
+    description: Underlying fixing date
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-fixmode
+    name: m_xg_fixmode
+    logicalType: string
+    physicalType: STRING
+    description: Fixing mode
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-xg-indtype
+    name: m_xg_indtype
+    logicalType: string
+    physicalType: STRING
+    description: Index type (FWD, SPT, NBY, AVG, BSK, CMP, S/E)
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-h-tagdata
+    name: m_h_tagdata
+    logicalType: string
+    physicalType: STRING
+    description: TAGDATA for Fixing events
+    sourceColumnRequired: false
+    nullable: true
+  - id: m-udf-ref
+    name: m_udf_ref
+    logicalType: integer
+    physicalType: BIGINT
+    description: Component UDF reference
+    sourceColumnRequired: false
+    nullable: true
+  - id: country-code
+    name: country_code
+    logicalType: string
+    physicalType: STRING
+    description: Country
+    sourceColumnRequired: false
+    defaultValue: HK
+    nullable: false
+  - id: reporting-date
+    name: reporting_date
+    logicalType: date
+    physicalType: DATE
+    description: Reporting Date/Business Date
+    auditColumn: true
+    fileNameDatePattern: (\d{8})
+    fileNameDateFormat: yyyyMMdd
+  - id: load-ts
+    name: load_ts
+    logicalType: timestamp
+    physicalType: TIMESTAMP
+    description: Load Timestamp
+    auditColumn: true
