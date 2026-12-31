@@ -28,13 +28,6 @@ schema:
     value: append
   - property: refreshFrequency
     value: Daily
-  - property: sttmSource
-    value:
-      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
-      sheet: dbf_sikey_rep
-      version: '0.1'
-      sourceTable: DBF_SIKEY_REP
-      fileNamePattern: DBF_SIKEY_REP_ES1_yyyyMMdd.csv
   - property: ingestion
     value:
       mode: autoloader

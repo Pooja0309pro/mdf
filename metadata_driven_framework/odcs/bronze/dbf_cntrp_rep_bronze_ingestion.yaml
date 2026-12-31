@@ -29,13 +29,6 @@ schema:
     value: append
   - property: refreshFrequency
     value: Daily
-  - property: sttmSource
-    value:
-      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
-      sheet: dbf_cntrp_rep
-      version: '0.1'
-      sourceTable: DBF_CNTRP_REP
-      fileNamePattern: DBF_CNTRP_REP_ES1_yyyyMMdd.csv
   - property: ingestion
     value:
       mode: autoloader

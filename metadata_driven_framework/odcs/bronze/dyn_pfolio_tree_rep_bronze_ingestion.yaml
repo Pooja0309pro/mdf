@@ -26,13 +26,6 @@ schema:
     value: append
   - property: refreshFrequency
     value: Daily
-  - property: sttmSource
-    value:
-      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
-      sheet: dyn_pfolio_tree_rep
-      version: '0.1'
-      sourceTable: DYN_PFOLIO_TREE_REP
-      fileNamePattern: DYN_PFOLIO_TREE_REP_ES1_yyyyMMdd.csv
   - property: ingestion
     value:
       mode: autoloader

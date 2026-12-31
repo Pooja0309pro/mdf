@@ -30,13 +30,6 @@ schema:
     value: append
   - property: refreshFrequency
     value: Daily
-  - property: sttmSource
-    value:
-      file: /Workspace/Shared/sttm/Mizuho_Data_CoE_DM_Bronze_Mapping.xlsx
-      sheet: dyn_trn_xg_rep
-      version: '0.1'
-      sourceTable: DYN_TRN_XG_REP
-      fileNamePattern: DYN_TRN_XG_REP_ES1_yyyyMMdd.csv
   - property: ingestion
     value:
       mode: autoloader
