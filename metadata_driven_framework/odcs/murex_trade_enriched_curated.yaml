@@ -42,11 +42,13 @@ schema:
               - "upper(trim(trade_bronze.trade_status)) <> 'CANCELLED'"
 
           # 2. One row per trade: latest load, then latest source file.
+          #    Reads Bronze audit columns (enabled via auditColumns in the
+          #    Bronze contract); they are not carried into the curated table.
           - type: deduplicate
             keys:
               - trade_bronze.trade_id
             orderBy:
-              - trade_bronze.load_timestamp DESC
+              - trade_bronze.load_ts DESC
               - trade_bronze.source_file_name DESC
 
           # 3. Enrich with counterparty reference data.
@@ -186,20 +188,3 @@ schema:
         transformSourceObjects: [cpty]
         transformLogic: "cpty.rating"
         defaultValue: NR
-
-      # Lineage back to Bronze.
-      - id: source-file-name
-        name: source_file_name
-        description: Bronze source file the curated row came from.
-        logicalType: string
-        physicalType: STRING
-        transformSourceObjects: [trade_bronze]
-        transformLogic: "trade_bronze.source_file_name"
-
-      - id: source-load-id
-        name: source_load_id
-        description: Bronze ingestion load_id of the curated row.
-        logicalType: string
-        physicalType: STRING
-        transformSourceObjects: [trade_bronze]
-        transformLogic: "trade_bronze.load_id"

@@ -1,0 +1,278 @@
+# =============================================================================
+# Sample ODCS ingestion (Bronze) contract - reference for every ingestion
+# feature supported by metadata_driven_framework.curation.
+#
+# Run with notebooks/execute_ingestion (widgets: contract_path, state_root,
+# load_id). One contract = exactly one target table in `schema`.
+# =============================================================================
+apiVersion: v3.1.0
+kind: DataContract                      # required: parser rejects anything else
+id: sample-customer-bronze-ingestion    # required
+name: Sample Customer Bronze Ingestion Contract
+version: 1.0.0
+status: active
+
+schema:
+  - id: sample-customer-bronze-table
+    name: sample_customer_bronze          # required: target table name
+    physicalName: sample_customer_bronze  # optional: overrides name for the Delta table
+    logicalType: object
+    physicalType: table
+    description: >
+      Customer master data landed from pipe-delimited CSV files into Bronze.
+      Demonstrates every ingestion option of the framework.
+
+    customProperties:
+      # ---- Target location -> mizuhopoc.bronze.sample_customer_bronze ----
+      - property: catalog
+        value: mizuhopoc
+      - property: schema
+        value: bronze
+
+      # ---- Write mode ----
+      # batch mode: append | overwrite  (merge is NOT supported for ingestion)
+      # autoloader mode: ignored; the stream always appends (see outputMode).
+      - property: writeMode
+        value: append
+
+      # ---- Ingestion block ----
+      - property: ingestion
+        value:
+          # autoloader (streaming, cloudFiles, incremental with checkpoint)
+          # or batch (spark.read, full read of sourcePath every run).
+          mode: autoloader
+
+          # required: folder (or file) with the source files
+          sourcePath: /Volumes/mizuhopoc/landing/source_files/customer/
+
+          # required: any Spark/Auto Loader format: csv | json | parquet | avro | text ...
+          # csv: header matching is case-insensitive and order-independent.
+          sourceFormat: csv
+
+          # autoloader only: addNewColumns | rescue | failOnNewColumns | none
+          # Defaults to rescue for CSV when omitted.
+          schemaEvolutionMode: rescue
+
+          # autoloader only: Structured Streaming output mode (default append)
+          outputMode: append
+
+          # autoloader only: true = process all available files, then stop
+          # (trigger(availableNow=True)); false = run continuously.
+          triggerAvailableNow: true
+
+          # Spark reader options (used by both batch and autoloader).
+          # CSV: header must be true (validated); header/inferSchema default
+          # to true/false when omitted.
+          readOptions:
+            header: "true"
+            delimiter: "|"
+            inferSchema: "false"
+            encoding: UTF-8
+            quote: '"'
+            escape: "\\"
+            multiLine: "false"
+            ignoreLeadingWhiteSpace: "true"
+            ignoreTrailingWhiteSpace: "true"
+            nullValue: ""
+            dateFormat: yyyy-MM-dd
+            timestampFormat: yyyy-MM-dd HH:mm:ss
+
+          # autoloader only: any cloudFiles.* option, passed through as-is.
+          # (Schema and checkpoint locations are managed by the framework
+          # under state_root/<sanitized target name>; do not set them here.)
+          autoloaderOptions:
+            cloudFiles.includeExistingFiles: "true"
+            cloudFiles.maxFilesPerTrigger: "100"
+            cloudFiles.maxBytesPerTrigger: 1g
+            cloudFiles.validateOptions: "true"
+            pathGlobFilter: "*.csv"
+
+    # -------------------------------------------------------------------------
+    # Columns. Output order and names follow this list. Every column needs
+    # physicalType (Spark SQL type); source values are cast to it.
+    #   sourceColumnRequired: true  -> run fails if the column is missing
+    #   sourceColumnRequired: false -> missing column is added as typed NULL,
+    #     or as defaultValue (a constant cast to physicalType) when set.
+    #     If the file HAS the column, the file value is used (defaultValue
+    #     is not applied to empty cells). defaultValue needs
+    #     sourceColumnRequired: false.
+    #   (legacy `required` is accepted as a fallback for sourceColumnRequired)
+    #   nullable / primaryKey: parsed and documented, not enforced at Bronze.
+    # Source columns not listed here are ignored.
+    # Audit columns: optional, declared as the LAST entries with
+    #   auditColumn: true (see the end of this list). Supported names and
+    #   types: source_file_path STRING, source_file_name STRING,
+    #   source_file_size BIGINT, source_file_modification_time TIMESTAMP,
+    #   reporting_date DATE, load_id STRING, load_ts TIMESTAMP,
+    #   rescued_data STRING.
+    #   reporting_date is parsed from the file name: fileNameDatePattern
+    #   (regex, group 1 if present; default (\d{8})) and fileNameDateFormat
+    #   (default yyyyMMdd). NULL when the name has no valid date.
+    #   physicalType may be omitted for them. Leave them out for none.
+    #   Audit names are reserved; _rescued_data is always reserved.
+    # -------------------------------------------------------------------------
+    properties:
+      # Columns expected in the source file
+      - id: customer-id
+        name: customer_id
+        logicalType: string
+        physicalType: STRING
+        description: Business key of the customer.
+        sourceColumnRequired: true
+        nullable: false
+        primaryKey: true
+
+      - id: customer-name
+        name: customer_name
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: true
+        nullable: false
+
+      - id: customer-type
+        name: customer_type
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: true
+        nullable: true
+
+      - id: country-code
+        name: country_code
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: true
+        nullable: true
+
+      - id: onboarding-date
+        name: onboarding_date
+        logicalType: date
+        physicalType: DATE
+        sourceColumnRequired: true
+        nullable: true
+
+      - id: last-updated-ts
+        name: last_updated_ts
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        sourceColumnRequired: true
+        nullable: true
+
+      - id: credit-limit
+        name: credit_limit
+        logicalType: number
+        physicalType: DECIMAL(18,2)
+        sourceColumnRequired: true
+        nullable: true
+
+      - id: risk-score
+        name: risk_score
+        logicalType: integer
+        physicalType: INT
+        sourceColumnRequired: true
+        nullable: true
+
+      - id: is-active
+        name: is_active
+        logicalType: boolean
+        physicalType: BOOLEAN
+        sourceColumnRequired: true
+        nullable: true
+
+      # Optional columns: may be absent from the file -> loaded as typed NULL
+      # (or as defaultValue when declared).
+      - id: relationship-manager
+        name: relationship_manager
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: false
+        nullable: true
+
+      - id: segment
+        name: segment
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: false
+        nullable: true
+
+      # Mapped from the file when present; constant 'CRM' when the file
+      # does not have this column.
+      - id: source-system
+        name: source_system
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: false
+        defaultValue: CRM
+        nullable: false
+
+      # ---- Audit columns (populated by the framework, not the file) ----
+      # Must be the last entries; include only the ones you need.
+
+      - id: source-file-path
+        name: source_file_path
+        logicalType: string
+        physicalType: STRING
+        auditColumn: true
+        description: Full path of the source file the row was loaded from.
+
+      - id: source-file-name
+        name: source_file_name
+        logicalType: string
+        physicalType: STRING
+        auditColumn: true
+        description: Name of the source file the row was loaded from.
+
+      - id: source-file-size
+        name: source_file_size
+        logicalType: integer
+        physicalType: BIGINT
+        auditColumn: true
+        description: Size of the source file in bytes.
+
+      - id: source-file-modification-time
+        name: source_file_modification_time
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        auditColumn: true
+        description: Last-modified time of the source file.
+
+      - id: reporting-date
+        name: reporting_date
+        logicalType: date
+        physicalType: DATE
+        auditColumn: true
+        # e.g. customer_20261231.csv -> 2026-12-31
+        fileNameDatePattern: '(\d{8})'
+        fileNameDateFormat: yyyyMMdd
+        description: Date taken from the source file name.
+
+      - id: load-id
+        name: load_id
+        logicalType: string
+        physicalType: STRING
+        auditColumn: true
+        description: Identifier of the ingestion run (job run id or UUID).
+
+      - id: load-ts
+        name: load_ts
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        auditColumn: true
+        description: Time the row was written to Bronze.
+
+      - id: rescued-data
+        name: rescued_data
+        logicalType: string
+        physicalType: STRING
+        auditColumn: true
+        description: Values that did not match the read schema (JSON).
+
+# -----------------------------------------------------------------------------
+# Batch variant: replace the ingestion block above with
+#   mode: batch
+#   sourcePath: /Volumes/mizuhopoc/landing/source_files/customer/
+#   sourceFormat: csv
+#   readOptions: {header: "true", delimiter: "|"}
+# and set writeMode to append or overwrite. schemaEvolutionMode, outputMode,
+# triggerAvailableNow and autoloaderOptions are ignored in batch mode;
+# rescuedDataColumn is enabled automatically for csv/json.
+# -----------------------------------------------------------------------------

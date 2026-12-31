@@ -1,4 +1,3 @@
-
 apiVersion: v3.1.0
 kind: DataContract
 id: murex-trade-bronze-ingestion-v2
@@ -13,16 +12,17 @@ schema:
     logicalType: object
     physicalType: table
     description: >
-      MUREX trade Bronze ingestion contract.
-      Includes optional columns for testing missing source fields.
+      MUREX trade Bronze ingestion contract. Reference contract covering
+      required, optional, default-valued and audit columns.
 
     customProperties:
       - property: catalog
         value: mizuhopoc
       - property: schema
         value: bronze
+      # Used by batch mode only; autoloader uses ingestion.outputMode.
       - property: writeMode
-        value: overwrite
+        value: append
 
       - property: ingestion
         value:
@@ -37,11 +37,17 @@ schema:
             delimiter: "|"
             inferSchema: "false"
             encoding: UTF-8
+            quote: '"'
+            escape: "\\"
+            dateFormat: yyyy-MM-dd
           autoloaderOptions:
             cloudFiles.includeExistingFiles: "true"
+            cloudFiles.maxFilesPerTrigger: "100"
+            cloudFiles.validateOptions: "true"
+            pathGlobFilter: "*.csv"
 
     properties:
-      # Columns present in the CSV file
+      # Source columns: required in the file
 
       - id: trade-id
         name: trade_id
@@ -114,7 +120,7 @@ schema:
         sourceColumnRequired: true
         nullable: true
 
-      # Optional columns deliberately absent from the CSV
+      # Source columns: optional, NULL when absent from the file
 
       - id: trade-portfolio
         name: trade_portfolio
@@ -136,3 +142,60 @@ schema:
         physicalType: STRING
         sourceColumnRequired: false
         nullable: true
+
+      # Source columns: optional, defaultValue when absent from the file
+
+      - id: country
+        name: country
+        logicalType: string
+        physicalType: STRING
+        sourceColumnRequired: false
+        defaultValue: HK
+        nullable: false
+
+      # Audit columns: set by the framework, must be last
+
+      - id: source-file-path
+        name: source_file_path
+        logicalType: string
+        physicalType: STRING
+        auditColumn: true
+        description: Full path of the source file the row was loaded from.
+
+      - id: source-file-name
+        name: source_file_name
+        logicalType: string
+        physicalType: STRING
+        auditColumn: true
+        description: Name of the source file the row was loaded from.
+
+      - id: source-file-size
+        name: source_file_size
+        logicalType: integer
+        physicalType: BIGINT
+        auditColumn: true
+        description: Size of the source file in bytes.
+
+      - id: source-file-modification-time
+        name: source_file_modification_time
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        auditColumn: true
+        description: Last-modified time of the source file.
+
+      - id: reporting-date
+        name: reporting_date
+        logicalType: date
+        physicalType: DATE
+        auditColumn: true
+        fileNameDatePattern: '(\d{8})'
+        fileNameDateFormat: yyyyMMdd
+        description: Date taken from the source file name.
+
+      - id: load-ts
+        name: load_ts
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        auditColumn: true
+        description: Time the row was written to Bronze.
+

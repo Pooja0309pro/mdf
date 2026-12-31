@@ -2,15 +2,29 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 
-# Technical audit columns appended by the ingestion framework to every Bronze
-# table, after the ODCS contract columns. Contract columns must not use these.
-AUDIT_COLUMN_NAMES = (
-    "source_file_path",
-    "source_file_name",
-    "load_id",
-    "load_timestamp",
-    "rescued_data",
-)
+# Technical audit columns the ingestion framework can populate in a Bronze
+# table. They are opt-in: declare them as the LAST entries of the contract's
+# `properties` list, each marked `auditColumn: true`. Values are computed by
+# the framework, not read from the source file. Ingestion (Bronze) only:
+# curation contracts must not declare audit columns.
+# Name -> Spark type of the computed value (default physicalType).
+AUDIT_COLUMN_TYPES = {
+    "source_file_path": "STRING",
+    "source_file_name": "STRING",
+    "source_file_size": "BIGINT",
+    "source_file_modification_time": "TIMESTAMP",
+    "reporting_date": "DATE",
+    "load_id": "STRING",
+    "load_ts": "TIMESTAMP",
+    "rescued_data": "STRING",
+}
+AUDIT_COLUMN_NAMES = tuple(AUDIT_COLUMN_TYPES)
+
+# reporting_date: date parsed from the source file name. Optional property
+# attributes fileNameDatePattern (regex; group 1 if present, else the whole
+# match) and fileNameDateFormat (Spark datetime pattern) override these.
+REPORTING_DATE_DEFAULT_PATTERN = r"(\d{8})"
+REPORTING_DATE_DEFAULT_FORMAT = "yyyyMMdd"
 
 # Column name Spark / Auto Loader uses for rescued (unparseable) data.
 RESCUED_DATA_SOURCE_COLUMN = "_rescued_data"
@@ -30,6 +44,8 @@ class ColumnConfig:
     # Value used when transformLogic evaluates to NULL (ODCS defaultValue).
     default_value: Any = None
     quality: List[Dict[str, Any]] = field(default_factory=list)
+    # True for framework audit columns (property flag auditColumn: true).
+    audit_column: bool = False
     raw: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -91,3 +107,13 @@ class TableConfig:
     # Ordered curation steps (filter / join / deduplicate) from
     # customProperties 'mdf.transformations'. Applied before column mapping.
     transformations: List[Dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def source_columns(self):
+        """Columns read from the source (everything except audit columns)."""
+        return [c for c in self.columns if not c.audit_column]
+
+    @property
+    def audit_columns(self):
+        """Names of declared audit columns, in contract order."""
+        return [c.name for c in self.columns if c.audit_column]

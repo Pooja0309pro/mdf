@@ -1,6 +1,10 @@
+import re
 import uuid
 
-from .models import RESCUED_DATA_SOURCE_COLUMN
+from .models import (
+    REPORTING_DATE_DEFAULT_FORMAT, REPORTING_DATE_DEFAULT_PATTERN,
+    RESCUED_DATA_SOURCE_COLUMN
+)
 from .state_paths import AutoLoaderStatePathResolver
 
 
@@ -19,7 +23,8 @@ class IngestionReader:
             options.setdefault("inferSchema", "false")
         return options
 
-    def read(self, cfg, target_name=None, state_root=None):
+    def read(self, cfg, target_name=None, state_root=None,
+             capture_rescued_data=False):
         if not cfg.source_path:
             raise ValueError("ingestion.sourcePath is required.")
         if not cfg.source_format:
@@ -29,7 +34,9 @@ class IngestionReader:
 
         if cfg.mode == "batch":
             batch_options = dict(read_options)
-            if (cfg.source_format or "").lower() in {"csv", "json"}:
+            if capture_rescued_data and (
+                (cfg.source_format or "").lower() in {"csv", "json"}
+            ):
                 # Mirror Auto Loader: capture unparseable values instead of
                 # silently dropping them. Populates the rescued_data column.
                 batch_options.setdefault(
@@ -126,32 +133,59 @@ class IngestionOrchestrator:
         self.writer = BronzeIngestionWriter(spark)
 
     @staticmethod
-    def _audit_expressions(df, load_id):
+    def _audit_expressions(df, load_id, audit_columns, column_configs=None):
         """Technical audit columns appended after the ODCS columns.
+
+        Only the names in audit_columns (properties flagged
+        auditColumn: true) are returned, in that order. Empty -> no audit
+        columns.
 
         - source_file_path / source_file_name: from the hidden file
           _metadata column (works for batch file reads and Auto Loader).
         - load_id: identifier of this ingestion execution.
-        - load_timestamp: time the row was processed into Bronze
+        - reporting_date: date parsed from the file name using the column's
+          fileNameDatePattern / fileNameDateFormat (defaults (\\d{8}) /
+          yyyyMMdd). NULL when the name has no valid date.
+          column_configs maps audit column name -> ColumnConfig.
+        - source_file_size / source_file_modification_time: size in bytes
+          and last-modified time of the source file, also from _metadata.
+        - load_ts: time the row was processed into Bronze
           (current_timestamp(); per micro-batch for Auto Loader).
         - rescued_data: Spark/Auto Loader _rescued_data (values that did not
           match the read schema); NULL when the reader did not produce it.
         """
         from pyspark.sql import functions as F
 
+        if not audit_columns:
+            return []
+
         if RESCUED_DATA_SOURCE_COLUMN in df.columns:
             rescued = F.col(f"`{RESCUED_DATA_SOURCE_COLUMN}`")
         else:
             rescued = F.lit(None)
 
-        expressions = [
-            F.col("_metadata.file_path").alias("source_file_path"),
-            F.col("_metadata.file_name").alias("source_file_name"),
-            F.lit(load_id).cast("string").alias("load_id"),
-            F.current_timestamp().alias("load_timestamp"),
-            rescued.cast("string").alias("rescued_data"),
-        ]
-        return expressions
+        def reporting_date():
+            column = (column_configs or {}).get("reporting_date")
+            raw = (column.raw if column else None) or {}
+            pattern = raw.get("fileNameDatePattern") or REPORTING_DATE_DEFAULT_PATTERN
+            fmt = raw.get("fileNameDateFormat") or REPORTING_DATE_DEFAULT_FORMAT
+            group = 1 if re.compile(pattern).groups else 0
+            text = F.regexp_extract(F.col("_metadata.file_name"), pattern, group)
+            return F.try_to_timestamp(text, F.lit(fmt)).cast("date")
+
+        available = {
+            "source_file_path": lambda: F.col("_metadata.file_path"),
+            "source_file_name": lambda: F.col("_metadata.file_name"),
+            "source_file_size": lambda: F.col("_metadata.file_size"),
+            "source_file_modification_time": lambda: F.col(
+                "_metadata.file_modification_time"
+            ),
+            "reporting_date": reporting_date,
+            "load_id": lambda: F.lit(load_id).cast("string"),
+            "load_ts": lambda: F.current_timestamp(),
+            "rescued_data": lambda: rescued.cast("string"),
+        }
+        return [available[name]().alias(name) for name in audit_columns]
 
     @staticmethod
     def _apply_odcs_schema(df, config, source_format, audit_expressions=None):
@@ -160,14 +194,25 @@ class IngestionOrchestrator:
         CSV column order is not significant. Matching is case-insensitive,
         while output names and order follow the ODCS contract. A missing
         sourceColumnRequired column fails; any other missing contract column
-        is added as a typed NULL. This is independent of the nullable
-        attribute, which describes whether values may be NULL. Unmapped CSV
-        columns are ignored. Non-CSV formats use exact-name matching.
+        gets its defaultValue (constant, cast to physicalType) or, without
+        one, a typed NULL. When the column IS in the file, the file value is
+        used as-is (defaultValue is not applied to empty cells). This is
+        independent of the nullable attribute. Unmapped CSV columns are
+        ignored. Non-CSV formats use exact-name matching.
         audit_expressions are appended after the ODCS columns.
         """
         from pyspark.sql import functions as F
 
-        expected_columns = config.columns
+        def missing_column(column):
+            # Constant from defaultValue when declared, else typed NULL.
+            return (
+                F.lit(column.default_value)
+                .cast(column.physical_type)
+                .alias(column.name)
+            )
+
+        # Audit columns are computed by the framework, not read from source.
+        expected_columns = config.source_columns
         actual = list(df.columns)
         source_is_csv = (source_format or "").lower() == "csv"
         audit_expressions = list(audit_expressions or [])
@@ -203,11 +248,7 @@ class IngestionOrchestrator:
                             f"Required source column '{expected_name}' is "
                             "missing from the CSV header."
                         )
-                    expressions.append(
-                        F.lit(None)
-                        .cast(column.physical_type)
-                        .alias(expected_name)
-                    )
+                    expressions.append(missing_column(column))
                     continue
 
                 escaped_actual_name = actual_name.replace("`", "``")
@@ -240,9 +281,7 @@ class IngestionOrchestrator:
                     .alias(column.name)
                 )
             else:
-                expressions.append(
-                    F.lit(None).cast(column.physical_type).alias(column.name)
-                )
+                expressions.append(missing_column(column))
         return df.select(*expressions, *audit_expressions)
 
     def execute(self, config, load_id=None):
@@ -254,15 +293,21 @@ class IngestionOrchestrator:
         ContractValidator().validate_ingestion(config)
 
         cfg = config.ingestion
+        audit_columns = list(config.audit_columns or [])
+        audit_configs = {c.name: c for c in config.columns if c.audit_column}
         load_id = str(load_id).strip() if load_id else ""
         load_id = load_id or str(uuid.uuid4())
         self.last_load_id = load_id
 
         if cfg.mode == "batch":
-            df = self.reader.read(cfg)
+            df = self.reader.read(
+                cfg, capture_rescued_data="rescued_data" in audit_columns
+            )
             df = self._apply_odcs_schema(
                 df, config, cfg.source_format,
-                audit_expressions=self._audit_expressions(df, load_id),
+                audit_expressions=self._audit_expressions(
+                    df, load_id, audit_columns, audit_configs
+                ),
             )
             self.writer.write_batch(
                 df, config.target, mode=config.target.write_mode or "append"
@@ -276,7 +321,9 @@ class IngestionOrchestrator:
         )
         df = self._apply_odcs_schema(
             df, config, cfg.source_format,
-            audit_expressions=self._audit_expressions(df, load_id),
+            audit_expressions=self._audit_expressions(
+                df, load_id, audit_columns, audit_configs
+            ),
         )
         return self.writer.write_stream(
             df, config.target, cfg, state_root=self.state_root

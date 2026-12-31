@@ -1,7 +1,14 @@
 import yaml
 from .models import (
-    ColumnConfig, IngestionConfig, SourceConfig, TableConfig, TargetConfig
+    AUDIT_COLUMN_TYPES, ColumnConfig, IngestionConfig, SourceConfig,
+    TableConfig, TargetConfig
 )
+
+
+def _as_bool(value):
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in {"true", "1", "yes"}
 
 
 def custom_properties_to_dict(items):
@@ -50,10 +57,16 @@ class ODCSParser:
 
         columns = []
         for prop in table.get("properties", []) or []:
+            # Audit columns: flagged with auditColumn: true, populated by the
+            # framework. physicalType defaults to the computed value's type.
+            is_audit = _as_bool(prop.get("auditColumn", False))
+            physical_type = prop.get("physicalType")
+            if is_audit and not physical_type:
+                physical_type = AUDIT_COLUMN_TYPES.get(prop["name"])
             columns.append(ColumnConfig(
                 name=prop["name"],
                 logical_type=prop.get("logicalType"),
-                physical_type=prop.get("physicalType"),
+                physical_type=physical_type,
                 description=prop.get("description"),
                 # sourceColumnRequired controls source-file column presence;
                 # nullable independently controls whether values may be NULL.
@@ -69,6 +82,7 @@ class ODCSParser:
                 transform_sources=prop.get("transformSourceObjects", []) or [],
                 default_value=prop.get("defaultValue"),
                 quality=prop.get("quality", []) or [],
+                audit_column=is_audit,
                 raw=prop
             ))
 

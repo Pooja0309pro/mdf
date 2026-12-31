@@ -1,6 +1,13 @@
 import re
 
-from .models import AUDIT_COLUMN_NAMES, RESCUED_DATA_SOURCE_COLUMN
+from .models import (
+    AUDIT_COLUMN_NAMES, AUDIT_COLUMN_TYPES, RESCUED_DATA_SOURCE_COLUMN
+)
+
+_LEGACY_AUDIT_PROPERTY_ERROR = (
+    "Table-level customProperties 'auditColumns' is not supported; declare "
+    "audit columns at the end of 'properties' with auditColumn: true."
+)
 
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _TABLE_NAME = re.compile(
@@ -126,6 +133,17 @@ class ContractValidator:
 
         self._validate_transformations(config, errors)
 
+        # Audit columns belong to Bronze ingestion only; curation never adds
+        # them, so reject them instead of silently ignoring them.
+        if "auditColumns" in (config.custom_properties or {}):
+            errors.append(_LEGACY_AUDIT_PROPERTY_ERROR)
+        if config.audit_columns:
+            errors.append(
+                "Audit columns (auditColumn: true) apply to ingestion "
+                "contracts only; remove them from the curation contract: "
+                f"{config.audit_columns}."
+            )
+
         if errors:
             raise ValueError("Contract validation failed:\n- " + "\n- ".join(errors))
         return True
@@ -151,21 +169,86 @@ class ContractValidator:
                     f"physicalType is required for ingestion column '{column.name}'."
                 )
 
-        # Audit columns are added by the framework and must not be declared
-        # (case-insensitive) as ODCS contract columns.
-        reserved = {
-            name.casefold()
-            for name in (*AUDIT_COLUMN_NAMES, RESCUED_DATA_SOURCE_COLUMN)
-        }
-        clashes = [
-            column.name for column in config.columns
-            if column.name.strip().casefold() in reserved
-        ]
-        if clashes:
-            errors.append(
-                "Contract columns use names reserved for framework audit "
-                f"columns: {clashes}."
-            )
+        if "auditColumns" in (config.custom_properties or {}):
+            errors.append(_LEGACY_AUDIT_PROPERTY_ERROR)
+
+        names = [c.name.strip().casefold() for c in config.columns]
+        if len(names) != len(set(names)):
+            errors.append("Duplicate column names found in properties.")
+
+        # Audit columns are opt-in: declared as the last entries of
+        # 'properties' and flagged auditColumn: true. Their values are
+        # computed by the framework, so only supported names are allowed.
+        reserved = {name.casefold() for name in AUDIT_COLUMN_NAMES}
+        seen_audit = None
+        for column in config.columns:
+            normalized = column.name.strip().casefold()
+            if column.audit_column:
+                seen_audit = seen_audit or column.name
+                expected_type = AUDIT_COLUMN_TYPES.get(column.name)
+                if expected_type is None:
+                    errors.append(
+                        f"Unsupported audit column '{column.name}'. "
+                        f"Supported: {list(AUDIT_COLUMN_NAMES)}."
+                    )
+                elif (column.physical_type or "").strip().upper() != expected_type:
+                    errors.append(
+                        f"Audit column '{column.name}' must have physicalType "
+                        f"{expected_type} (got {column.physical_type})."
+                    )
+                if column.default_value is not None:
+                    errors.append(
+                        f"Audit column '{column.name}' cannot have a "
+                        "defaultValue; its value is set by the framework."
+                    )
+                raw = column.raw or {}
+                if column.name != "reporting_date" and (
+                    "fileNameDatePattern" in raw or "fileNameDateFormat" in raw
+                ):
+                    errors.append(
+                        "fileNameDatePattern / fileNameDateFormat apply only "
+                        f"to reporting_date, not '{column.name}'."
+                    )
+                pattern = raw.get("fileNameDatePattern")
+                if pattern is not None:
+                    try:
+                        re.compile(str(pattern))
+                    except re.error as exc:
+                        errors.append(
+                            f"Invalid fileNameDatePattern for "
+                            f"'{column.name}': {exc}."
+                        )
+                continue
+            # defaultValue fills a column that is missing from the file, so
+            # it contradicts sourceColumnRequired (missing would fail).
+            if column.default_value is not None and column.source_column_required:
+                errors.append(
+                    f"Column '{column.name}' has a defaultValue but is "
+                    "sourceColumnRequired: true; set sourceColumnRequired: "
+                    "false so the default is used when the file lacks it."
+                )
+            raw = column.raw or {}
+            if "fileNameDatePattern" in raw or "fileNameDateFormat" in raw:
+                errors.append(
+                    f"fileNameDatePattern / fileNameDateFormat apply only to "
+                    f"the reporting_date audit column, not '{column.name}'."
+                )
+            if seen_audit:
+                errors.append(
+                    f"Source column '{column.name}' is listed after audit "
+                    f"column '{seen_audit}'. Audit columns must be the last "
+                    "entries of 'properties'."
+                )
+            if normalized in reserved:
+                errors.append(
+                    f"Column '{column.name}' uses an audit column name; mark "
+                    "it auditColumn: true or rename it."
+                )
+            if normalized == RESCUED_DATA_SOURCE_COLUMN.casefold():
+                errors.append(
+                    f"Column name '{column.name}' is reserved for the "
+                    "reader's rescued data column."
+                )
 
         # CSV ingestion is header-based. The header must be present so the
         # framework can validate the ODCS column order before selecting fields.
